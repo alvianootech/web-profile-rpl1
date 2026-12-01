@@ -1,8 +1,10 @@
 <?php
 $pageTitle  = 'Anggota — XII RPL 1';
 $activePage = 'anggota';
-$kelas      = require __DIR__ . '/data/kelas.php';
-$siswa      = require __DIR__ . '/data/siswa.php';
+$kelasFile  = __DIR__ . '/data/kelas.php';
+$siswaFile  = __DIR__ . '/data/siswa.php';
+$kelas      = is_file($kelasFile) ? require $kelasFile : [];
+$siswa      = is_file($siswaFile) ? require $siswaFile : [];
 
 require __DIR__ . '/includes/header.php';
 ?>
@@ -14,7 +16,7 @@ require __DIR__ . '/includes/header.php';
         <p class="lead">Cari nama atau jabatan di kolom pencarian.</p>
     </div>
     <span class="count-pill">
-        <?= (int) $kelas['statistik']['siswa'] ?> siswa
+        <?= (int) ($kelas['statistik']['siswa'] ?? 0) ?> siswa
     </span>
 </section>
 

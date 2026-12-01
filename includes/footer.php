@@ -1,12 +1,21 @@
 <?php
 if (!isset($kelas)) {
-    $kelas = require __DIR__ . '/../data/kelas.php';
+    $kelasFile = __DIR__ . '/../data/kelas.php';
+    $kelas = is_file($kelasFile) ? require $kelasFile : [];
 }
 if (!isset($siswa)) {
-    $siswa = require __DIR__ . '/../data/siswa.php';
+    $siswaFile = __DIR__ . '/../data/siswa.php';
+    $siswa = is_file($siswaFile) ? require $siswaFile : [];
 }
 
 $pembuat = $kelas['pembuat'] ?? [];
+
+if (function_exists('rpl_public_pembuat')) {
+    $dbPembuat = rpl_public_pembuat();
+    if (!empty($dbPembuat)) {
+        $pembuat = $dbPembuat;
+    }
+}
 
 if (isset($pembuat['nama'])) {
     $pembuat = [$pembuat];
@@ -30,8 +39,8 @@ $footerLinks = [
 <footer class="site-footer">
     <div class="footer-inner">
         <div class="footer-copyright">
-            <p>&copy; <?= date('Y') ?> <?= htmlspecialchars($kelas['nama'], ENT_QUOTES, 'UTF-8') ?></p>
-            <p><?= htmlspecialchars($kelas['sekolah'], ENT_QUOTES, 'UTF-8') ?></p>
+            <p>&copy; <?= date('Y') ?> <?= htmlspecialchars($kelas['nama'] ?? 'XII RPL 1', ENT_QUOTES, 'UTF-8') ?></p>
+            <p><?= htmlspecialchars($kelas['sekolah'] ?? 'SMK Negeri 1 Pacitan', ENT_QUOTES, 'UTF-8') ?></p>
 
             <?php if (!empty($kelas['sosmed'])): ?>
                 <div class="footer-socials">

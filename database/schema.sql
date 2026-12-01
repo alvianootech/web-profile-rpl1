@@ -1,0 +1,86 @@
+-- Schema database untuk Web Profil Kelas XII RPL 1
+-- Jalankan pada MySQL/MariaDB.
+
+CREATE DATABASE IF NOT EXISTS `web_profile_rpl1`
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+USE `web_profile_rpl1`;
+
+CREATE TABLE IF NOT EXISTS admins (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(100) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS profile (
+    id TINYINT UNSIGNED PRIMARY KEY,
+    full_name VARCHAR(150) NOT NULL,
+    display_name VARCHAR(150) NOT NULL,
+    role VARCHAR(150) DEFAULT NULL,
+    tagline VARCHAR(255) DEFAULT NULL,
+    hero_desc TEXT,
+    about TEXT,
+    photo VARCHAR(255) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS contacts (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    platform VARCHAR(50) NOT NULL,
+    label VARCHAR(100) NOT NULL,
+    value VARCHAR(255) NOT NULL,
+    url VARCHAR(255) DEFAULT NULL,
+    sort_order INT NOT NULL DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS settings (
+    k VARCHAR(60) PRIMARY KEY,
+    v TEXT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS siswa (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    nama VARCHAR(150) NOT NULL,
+    jabatan VARCHAR(80) NOT NULL DEFAULT 'Anggota',
+    deskripsi_singkat VARCHAR(255) DEFAULT NULL,
+    tentang_saya TEXT,
+    foto VARCHAR(255) DEFAULT NULL,
+    sosmed JSON,
+    sort_order INT NOT NULL DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS pengurus (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    nama VARCHAR(150) NOT NULL,
+    jabatan VARCHAR(80) NOT NULL,
+    sort_order INT NOT NULL DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS perjalanan (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    tahun VARCHAR(20) NOT NULL,
+    judul VARCHAR(150) NOT NULL,
+    deskripsi TEXT,
+    sort_order INT NOT NULL DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS galeri (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    kategori VARCHAR(80) NOT NULL,
+    judul VARCHAR(150) NOT NULL,
+    foto VARCHAR(255) NOT NULL,
+    sort_order INT NOT NULL DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS pembuat (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    nama VARCHAR(150) NOT NULL,
+    peran VARCHAR(100) DEFAULT NULL,
+    foto VARCHAR(255) DEFAULT NULL,
+    sort_order INT NOT NULL DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Admin default: admin / admin123 (ganti setelah login pertama)
+INSERT INTO admins (username, password_hash)
+SELECT 'admin', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi'
+WHERE NOT EXISTS (SELECT 1 FROM admins WHERE username = 'admin');

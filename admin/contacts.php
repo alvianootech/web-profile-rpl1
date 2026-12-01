@@ -6,7 +6,7 @@ if (!isset($_SESSION['admin_id'])) {
     redirect('login.php');
 }
 
-$platforms = ['Email', 'GitHub', 'Instagram', 'LinkedIn', 'Twitter', 'WhatsApp', 'Telegram', 'Website', 'Lainnya'];
+$platforms = ['Email', 'Instagram', 'WhatsApp', 'Website', 'Lainnya'];
 
 $success = null;
 $error = null;
@@ -20,12 +20,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($action === 'add' || $action === 'edit') {
             $platform = trim($_POST['platform'] ?? '');
             $label = trim($_POST['label'] ?? '');
-            $value = trim($_POST['value'] ?? '');
             $url = trim($_POST['url'] ?? '');
+            $value = $url;
             $sort_order = (int) ($_POST['sort_order'] ?? 1);
 
-            if ($label === '' || $value === '' || !in_array($platform, $platforms, true)) {
-                $error = 'Platform, label, dan nilai wajib valid.';
+            if ($label === '' || $url === '' || !in_array($platform, $platforms, true)) {
+                $error = 'Platform, label, dan link wajib valid.';
             } else {
                 if ($action === 'add') {
                     $stmt = $pdo->prepare('INSERT INTO contacts (platform, label, value, url, sort_order) VALUES (?, ?, ?, ?, ?)');
@@ -129,13 +129,6 @@ $contacts = $pdo->query('SELECT * FROM contacts ORDER BY sort_order, id')->fetch
                 <input type="text" id="label" name="label"
                   value="<?php echo htmlspecialchars($edit_contact['label'] ?? ''); ?>"
                   placeholder="Contoh: Email" required>
-              </div>
-              <div class="field">
-                <label for="value">Nilai / Alamat</label>
-                <input type="text" id="value" name="value"
-                  value="<?php echo htmlspecialchars($edit_contact['value'] ?? ''); ?>"
-                  placeholder="Contoh: nama@email.com" required>
-                <span class="field-hint">Teks yang ditampilkan di website.</span>
               </div>
               <div class="field">
                 <label for="url">URL / Link</label>

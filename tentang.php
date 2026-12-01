@@ -1,7 +1,10 @@
 <?php
 $pageTitle  = 'Tentang — XII RPL 1';
 $activePage = 'tentang';
-$kelas      = require __DIR__ . '/data/kelas.php';
+$kelasFile  = __DIR__ . '/data/kelas.php';
+$siswaFile  = __DIR__ . '/data/siswa.php';
+$kelas      = is_file($kelasFile) ? require $kelasFile : [];
+$siswa      = is_file($siswaFile) ? require $siswaFile : [];
 require __DIR__ . '/includes/public-data.php';
 $kelas      = rpl_public_profile($kelas);
 
@@ -45,12 +48,19 @@ require __DIR__ . '/includes/header.php';
     </div>
 
     <ul class="pengurus-grid">
-        <?php foreach ($kelas['pengurus'] as $pengurus): ?>
+        <?php foreach ($kelas['pengurus'] ?? [] as $pengurus): ?>
+            <?php
+            $fotoUrl = $pengurus['foto'] ?? '';
+            if (empty($fotoUrl)) {
+                $dataSiswa = rpl_find_siswa($pengurus['nama'] ?? '', $siswa);
+                $fotoUrl = $dataSiswa['foto'] ?? '';
+            }
+            ?>
             <li>
                 <article class="person-card">
-                    <?php if (!empty($pengurus['foto']) && file_exists(__DIR__ . '/' . $pengurus['foto'])): ?>
-                        <img class="person-card__photo"
-                             src="<?= htmlspecialchars($pengurus['foto'], ENT_QUOTES, 'UTF-8') ?>"
+                    <?php if (!empty($fotoUrl) && file_exists(__DIR__ . '/' . $fotoUrl)): ?>
+                        <img class="person-card__avatar person-card__avatar--photo"
+                             src="<?= htmlspecialchars($fotoUrl, ENT_QUOTES, 'UTF-8') ?>"
                              alt="Foto <?= htmlspecialchars($pengurus['nama'], ENT_QUOTES, 'UTF-8') ?>">
                     <?php else: ?>
                         <span class="person-card__avatar" aria-hidden="true">

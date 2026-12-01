@@ -1,7 +1,8 @@
 <?php
 $pageTitle  = 'Beranda — XII RPL 1';
 $activePage = 'index';
-$kelas      = require __DIR__ . '/data/kelas.php';
+$kelasFile  = __DIR__ . '/data/kelas.php';
+$kelas      = is_file($kelasFile) ? require $kelasFile : [];
 require __DIR__ . '/includes/public-data.php';
 $kelas      = rpl_public_profile($kelas);
 
