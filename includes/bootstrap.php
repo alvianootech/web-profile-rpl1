@@ -1,0 +1,395 @@
+<?php
+// Shared bootstrap for the admin panel.
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
+
+$dbHost = getenv('DB_HOST') ?: '127.0.0.1';
+$dbName = getenv('DB_NAME') ?: 'web_profile_rpl1';
+$dbUser = getenv('DB_USER') ?: 'root';
+$dbPass = getenv('DB_PASS') ?: '';
+$dbPort = getenv('DB_PORT') ?: '3306';
+
+try {
+    $server = new PDO(
+        "mysql:host={$dbHost};port={$dbPort};charset=utf8mb4",
+        $dbUser,
+        $dbPass,
+        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]
+    );
+    $server->exec("CREATE DATABASE IF NOT EXISTS `{$dbName}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+
+    $pdo = new PDO(
+        "mysql:host={$dbHost};port={$dbPort};dbname={$dbName};charset=utf8mb4",
+        $dbUser,
+        $dbPass,
+        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]
+    );
+
+    $pdo->exec("CREATE TABLE IF NOT EXISTS admins (
+        id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        username VARCHAR(100) NOT NULL UNIQUE,
+        password_hash VARCHAR(255) NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+    $pdo->exec("CREATE TABLE IF NOT EXISTS profile (
+        id TINYINT UNSIGNED PRIMARY KEY,
+        full_name VARCHAR(150) NOT NULL,
+        display_name VARCHAR(150) NOT NULL,
+        role VARCHAR(150) DEFAULT NULL,
+        tagline VARCHAR(255) DEFAULT NULL,
+        hero_desc TEXT,
+        about TEXT,
+        photo VARCHAR(255) DEFAULT NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+    $pdo->exec("CREATE TABLE IF NOT EXISTS skills (
+        id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        name VARCHAR(150) NOT NULL,
+        category VARCHAR(50) NOT NULL,
+        sort_order INT NOT NULL DEFAULT 1
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+    $pdo->exec("CREATE TABLE IF NOT EXISTS projects (
+        id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        title VARCHAR(150) NOT NULL,
+        description TEXT,
+        tech VARCHAR(255) DEFAULT NULL,
+        demo_url VARCHAR(255) DEFAULT NULL,
+        repo_url VARCHAR(255) DEFAULT NULL,
+        thumbnail VARCHAR(255) DEFAULT NULL,
+        status VARCHAR(20) NOT NULL DEFAULT 'draft',
+        featured TINYINT(1) NOT NULL DEFAULT 0,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+    $pdo->exec("CREATE TABLE IF NOT EXISTS contacts (
+        id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        platform VARCHAR(50) NOT NULL,
+        label VARCHAR(100) NOT NULL,
+        value VARCHAR(255) NOT NULL,
+        url VARCHAR(255) DEFAULT NULL,
+        sort_order INT NOT NULL DEFAULT 1
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+    $pdo->exec("CREATE TABLE IF NOT EXISTS settings (
+        k VARCHAR(60) PRIMARY KEY,
+        v TEXT
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+    $pdo->exec("CREATE TABLE IF NOT EXISTS siswa (
+        id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        nama VARCHAR(150) NOT NULL,
+        jabatan VARCHAR(80) NOT NULL DEFAULT 'Anggota',
+        deskripsi_singkat VARCHAR(255) DEFAULT NULL,
+        tentang_saya TEXT DEFAULT NULL,
+        foto VARCHAR(255) DEFAULT NULL,
+        sosmed JSON DEFAULT NULL,
+        sort_order INT NOT NULL DEFAULT 1
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+    $pdo->exec("CREATE TABLE IF NOT EXISTS pengurus (
+        id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        nama VARCHAR(150) NOT NULL,
+        jabatan VARCHAR(80) NOT NULL,
+        sort_order INT NOT NULL DEFAULT 1
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+    $pdo->exec("CREATE TABLE IF NOT EXISTS perjalanan (
+        id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        tahun VARCHAR(20) NOT NULL,
+        judul VARCHAR(150) NOT NULL,
+        deskripsi TEXT,
+        sort_order INT NOT NULL DEFAULT 1
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+    $pdo->exec("CREATE TABLE IF NOT EXISTS galeri (
+        id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        kategori VARCHAR(80) NOT NULL,
+        judul VARCHAR(150) NOT NULL,
+        foto VARCHAR(255) NOT NULL,
+        sort_order INT NOT NULL DEFAULT 1
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+$pdo->exec("CREATE TABLE IF NOT EXISTS pembuat (
+        id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        nama VARCHAR(150) NOT NULL,
+        peran VARCHAR(100) DEFAULT NULL,
+        foto VARCHAR(255) DEFAULT NULL,
+        sort_order INT NOT NULL DEFAULT 1
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+    seed_class_content($pdo);
+
+    // Create the default admin once. Change it after the first login.
+    $adminExists = $pdo->query('SELECT COUNT(*) FROM admins')->fetchColumn();
+    if (!$adminExists) {
+        $stmt = $pdo->prepare('INSERT INTO admins (username, password_hash) VALUES (?, ?)');
+        $stmt->execute(['admin', password_hash('admin123', PASSWORD_DEFAULT)]);
+    }
+} catch (Throwable $exception) {
+    http_response_code(500);
+    echo '<!doctype html><meta charset="utf-8"><title>Database tidak terhubung</title>';
+    echo '<h1>Database belum terhubung</h1>';
+    echo '<p>Pastikan MySQL Laragon aktif dan database dapat diakses.</p>';
+    echo '<p><strong>Detail:</strong> ' . htmlspecialchars($exception->getMessage(), ENT_QUOTES, 'UTF-8') . '</p>';
+    exit;
+}
+
+function redirect(string $path): void
+{
+    header('Location: ' . $path);
+    exit;
+}
+
+function csrf_field(): string
+{
+    if (empty($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return '<input type="hidden" name="csrf_token" value="' . htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') . '">';
+}
+
+function csrf_verify(): bool
+{
+    return isset($_POST['csrf_token'], $_SESSION['csrf_token'])
+        && hash_equals($_SESSION['csrf_token'], $_POST['csrf_token']);
+}
+
+function flash(string $type, string $message): void
+{
+    $_SESSION['flash'] = ['type' => $type, 'message' => $message];
+}
+
+function get_flash(): ?array
+{
+    $flash = $_SESSION['flash'] ?? null;
+    unset($_SESSION['flash']);
+    return is_array($flash) ? $flash : null;
+}
+
+function e(?string $value): string
+{
+    return htmlspecialchars($value ?? '', ENT_QUOTES, 'UTF-8');
+}
+
+function upload_image(string $fieldName, int $maxMb = 2): array
+{
+    if (!isset($_FILES[$fieldName]) || ($_FILES[$fieldName]['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+        return ['path' => null, 'error' => null];
+    }
+
+    $file = $_FILES[$fieldName];
+    if ($file['error'] !== UPLOAD_ERR_OK) {
+        return ['path' => null, 'error' => 'Gagal mengunggah gambar.'];
+    }
+    if ($file['size'] > $maxMb * 1024 * 1024) {
+        return ['path' => null, 'error' => "Ukuran gambar maksimal {$maxMb} MB."];
+    }
+
+    $allowed = [
+        'image/jpeg' => 'jpg',
+        'image/png' => 'png',
+        'image/webp' => 'webp',
+    ];
+    $mime = mime_content_type($file['tmp_name']) ?: '';
+    if (!isset($allowed[$mime])) {
+        return ['path' => null, 'error' => 'Format gambar harus JPG, PNG, atau WebP.'];
+    }
+
+    $uploadDir = dirname(__DIR__) . '/assets/uploads';
+    if (!is_dir($uploadDir) && !mkdir($uploadDir, 0775, true)) {
+        return ['path' => null, 'error' => 'Folder upload tidak dapat dibuat.'];
+    }
+
+    $filename = 'img_' . bin2hex(random_bytes(8)) . '.' . $allowed[$mime];
+    if (!move_uploaded_file($file['tmp_name'], $uploadDir . '/' . $filename)) {
+        return ['path' => null, 'error' => 'Gambar tidak dapat disimpan.'];
+    }
+
+    return ['path' => 'assets/uploads/' . $filename, 'error' => null];
+}
+
+function delete_uploaded_file(?string $path): void
+{
+    if (!$path || str_starts_with($path, 'assets/images/')) {
+        return;
+    }
+    $fullPath = dirname(__DIR__) . '/' . ltrim($path, '/');
+    if (is_file($fullPath)) {
+        unlink($fullPath);
+    }
+}
+
+function require_admin(): void
+{
+    if (!isset($_SESSION['admin_id'])) {
+        redirect('login.php');
+    }
+}
+
+function get_settings(PDO $pdo): array
+{
+    $out = [];
+    foreach ($pdo->query('SELECT k, v FROM settings')->fetchAll() as $row) {
+        $out[$row['k']] = $row['v'] ?? '';
+    }
+    return $out;
+}
+
+function set_setting(PDO $pdo, string $key, string $value): void
+{
+    $stmt = $pdo->prepare('INSERT INTO settings (k, v) VALUES (?, ?) ON DUPLICATE KEY UPDATE v = VALUES(v)');
+    $stmt->execute([$key, $value]);
+}
+
+function next_sort_order(PDO $pdo, string $table): int
+{
+    // $table selalu konstanta dari kode, bukan input pengguna.
+    return (int) $pdo->query("SELECT COALESCE(MAX(sort_order), 0) + 1 FROM `{$table}`")->fetchColumn();
+}
+
+/**
+ * Isi database dari data/kelas.php dan data/siswa.php satu kali saja,
+ * supaya konten yang sudah ada di website tidak hilang saat admin dipakai.
+ */
+function seed_class_content(PDO $pdo): void
+{
+    $done = $pdo->query("SELECT COUNT(*) FROM settings WHERE k = 'seeded'")->fetchColumn();
+    if ($done) {
+        return;
+    }
+
+    $kelasFile = dirname(__DIR__) . '/data/kelas.php';
+    $siswaFile = dirname(__DIR__) . '/data/siswa.php';
+    $kelas = is_file($kelasFile) ? (require $kelasFile) : [];
+    $siswa = is_file($siswaFile) ? (require $siswaFile) : [];
+
+    $pdo->beginTransaction();
+    try {
+        $hasProfile = $pdo->query('SELECT COUNT(*) FROM profile WHERE id = 1')->fetchColumn();
+        if (!$hasProfile) {
+            $stmt = $pdo->prepare('INSERT INTO profile (id, full_name, display_name, role, tagline, hero_desc, about, photo)
+                VALUES (1, ?, ?, ?, ?, ?, ?, ?)');
+            $stmt->execute([
+                ($kelas['nama'] ?? 'XII RPL 1') . ' ' . ($kelas['sekolah'] ?? ''),
+                $kelas['nama'] ?? 'XII RPL 1',
+                'Rekayasa Perangkat Lunak',
+                'Belajar, berkarya, dan tumbuh bersama.',
+                $kelas['hero_lead'] ?? '',
+                $kelas['deskripsi'] ?? '',
+                $kelas['hero_foto'] ?? '',
+            ]);
+        }
+
+        $wali = $kelas['wali_kelas'] ?? [];
+        $stat = $kelas['statistik'] ?? [];
+        $settings = [
+            'sekolah'        => $kelas['sekolah'] ?? '',
+            'angkatan'       => $kelas['angkatan'] ?? '',
+            'wali_nama'      => $wali['nama'] ?? '',
+            'wali_peran'     => $wali['peran'] ?? 'Wali Kelas',
+            'wali_foto'      => $wali['foto'] ?? '',
+            'wali_keterangan' => $wali['keterangan'] ?? '',
+            'stat_guru'      => (string) ($stat['guru'] ?? 1),
+            'stat_kegiatan'  => (string) ($stat['kegiatan'] ?? 0),
+        ];
+        foreach ($settings as $k => $v) {
+            set_setting($pdo, $k, (string) $v);
+        }
+
+        $insSiswa = $pdo->prepare('INSERT INTO siswa (nama, jabatan, deskripsi_singkat, tentang_saya, foto, sosmed, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?)');
+        foreach (array_values($siswa) as $i => $row) {
+            $sosmed = !empty($row['sosmed']) ? json_encode($row['sosmed']) : null;
+            $insSiswa->execute([
+                $row['nama'],
+                $row['jabatan'] ?? 'Anggota',
+                $row['deskripsi_singkat'] ?? '',
+                $row['tentang_saya'] ?? '',
+                $row['foto'] ?? '',
+                $sosmed,
+                $i + 1
+            ]);
+        }
+
+        $insPengurus = $pdo->prepare('INSERT INTO pengurus (nama, jabatan, sort_order) VALUES (?, ?, ?)');
+        foreach (array_values($kelas['pengurus'] ?? []) as $i => $row) {
+            $insPengurus->execute([$row['nama'], $row['jabatan'], $i + 1]);
+        }
+
+        $insJejak = $pdo->prepare('INSERT INTO perjalanan (tahun, judul, deskripsi, sort_order) VALUES (?, ?, ?, ?)');
+        foreach (array_values($kelas['perjalanan'] ?? []) as $i => $row) {
+            $insJejak->execute([$row['tahun'], $row['judul'], $row['deskripsi'] ?? '', $i + 1]);
+        }
+
+        $insGaleri = $pdo->prepare('INSERT INTO galeri (kategori, judul, foto, sort_order) VALUES (?, ?, ?, ?)');
+        foreach (array_values($kelas['galeri'] ?? []) as $i => $row) {
+            $insGaleri->execute([$row['kategori'], $row['judul'], $row['foto'], $i + 1]);
+        }
+
+        set_setting($pdo, 'seeded', '1');
+        $pdo->commit();
+    } catch (Throwable $exception) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $exception;
+    }
+}
+
+/**
+ * Tambah / ubah / hapus untuk tabel teks sederhana (tanpa foto).
+ * $fields: ['kolom' => ['label' => 'Nama', 'required' => true, 'int' => false]]
+ * Mengembalikan pesan error, atau redirect saat berhasil.
+ */
+function crud_handle(PDO $pdo, string $table, array $fields, string $page, string $noun): ?string
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        return null;
+    }
+    if (!csrf_verify()) {
+        return 'Token keamanan tidak valid.';
+    }
+
+    $action = $_POST['action'] ?? '';
+    $id = (int) ($_POST['id'] ?? 0);
+
+    if ($action === 'delete') {
+        $pdo->prepare("DELETE FROM `{$table}` WHERE id = ?")->execute([$id]);
+        flash('success', "{$noun} berhasil dihapus.");
+        redirect($page);
+    }
+    if ($action !== 'add' && $action !== 'edit') {
+        return null;
+    }
+
+    $values = [];
+    foreach ($fields as $name => $cfg) {
+        $raw = trim((string) ($_POST[$name] ?? ''));
+        if (!empty($cfg['int'])) {
+            $values[$name] = (int) $raw;
+            continue;
+        }
+        if (!empty($cfg['required']) && $raw === '') {
+            return ($cfg['label'] ?? $name) . ' wajib diisi.';
+        }
+        $values[$name] = $raw;
+    }
+    if (isset($values['sort_order']) && $values['sort_order'] <= 0) {
+        $values['sort_order'] = next_sort_order($pdo, $table);
+    }
+
+    $cols = array_keys($values);
+    if ($action === 'add') {
+        $sql = "INSERT INTO `{$table}` (" . implode(',', array_map(fn($c) => "`{$c}`", $cols)) . ') VALUES (' . implode(',', array_fill(0, count($cols), '?')) . ')';
+        $pdo->prepare($sql)->execute(array_values($values));
+        flash('success', "{$noun} berhasil ditambahkan.");
+    } else {
+        $sql = "UPDATE `{$table}` SET " . implode(',', array_map(fn($c) => "`{$c}`=?", $cols)) . ' WHERE id = ?';
+        $pdo->prepare($sql)->execute([...array_values($values), $id]);
+        flash('success', "{$noun} berhasil diperbarui.");
+    }
+    redirect($page);
+    return null;
+}
