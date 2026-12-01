@@ -2,6 +2,10 @@
 $pageTitle  = 'Beranda — XII RPL 1';
 $activePage = 'index';
 $kelas      = require __DIR__ . '/data/kelas.php';
+require __DIR__ . '/includes/public-data.php';
+$kelas      = rpl_public_profile($kelas);
+$projects   = rpl_public_projects();
+$skills     = rpl_public_skills();
 
 require __DIR__ . '/includes/header.php';
 ?>
@@ -17,14 +21,15 @@ require __DIR__ . '/includes/header.php';
             <svg class="icon icon--star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.6 6 20.6l1.4-6.8L2.3 9.1l6.9-.8z"/></svg>
             Angkatan <?= htmlspecialchars($kelas['angkatan'], ENT_QUOTES, 'UTF-8') ?>
         </p>
-        <h1>XII <span>RPL 1</span></h1>
+        <?php $namaBagian = explode(' ', $kelas['nama'], 2); ?>
+        <h1><?= htmlspecialchars($namaBagian[0], ENT_QUOTES, 'UTF-8') ?><?php if (isset($namaBagian[1])): ?> <span><?= htmlspecialchars($namaBagian[1], ENT_QUOTES, 'UTF-8') ?></span><?php endif; ?></h1>
         <p class="hero__lead"><?= htmlspecialchars($kelas['hero_lead'], ENT_QUOTES, 'UTF-8') ?></p>
         <div class="hero__actions">
-            <a class="btn btn--primary" href="tentang">
+            <a class="btn btn--primary" href="tentang.php">
                 Tentang Kelas
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </a>
-            <a class="btn btn--ghost" href="anggota">Lihat Anggota</a>
+            <a class="btn btn--ghost" href="anggota.php">Lihat Anggota</a>
         </div>
         <p class="hero__sign">Salam kenal dari kami</p>
     </div>
@@ -55,13 +60,14 @@ require __DIR__ . '/includes/header.php';
     </div>
 </section>
 
+<?php if (!empty($kelas['galeri'])): ?>
 <section class="section">
     <div class="section-head section-head--split">
         <div>
             <p class="eyebrow">Dokumentasi</p>
             <h2>Tiga foto kegiatan</h2>
         </div>
-        <a class="text-link" href="galeri">
+        <a class="text-link" href="galeri.php">
             Lihat galeri
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
@@ -81,6 +87,7 @@ require __DIR__ . '/includes/header.php';
         <?php endforeach; ?>
     </div>
 </section>
+<?php endif; ?>
 
 <section class="section cta-band">
     <div>
@@ -89,10 +96,62 @@ require __DIR__ . '/includes/header.php';
         <p>Cerita kelas, daftar siswa, dan foto kegiatan.</p>
     </div>
     <div class="cta-band__links">
-        <a class="btn btn--ghost" href="tentang">Tentang</a>
-        <a class="btn btn--ghost" href="anggota">Anggota</a>
-        <a class="btn btn--ghost" href="galeri">Galeri</a>
+        <a class="btn btn--ghost" href="tentang.php">Tentang</a>
+        <a class="btn btn--ghost" href="anggota.php">Anggota</a>
+        <a class="btn btn--ghost" href="galeri.php">Galeri</a>
     </div>
 </section>
+
+<?php if (!empty($skills)): ?>
+<section class="section">
+    <div class="section-head">
+        <p class="eyebrow">Kemampuan</p>
+        <h2>Skills kelas</h2>
+    </div>
+    <div class="feature-grid">
+        <?php foreach ($skills as $skill): ?>
+            <article class="feature-card" style="padding:20px">
+                <strong><?= htmlspecialchars($skill['name'], ENT_QUOTES, 'UTF-8') ?></strong>
+                <p><?= htmlspecialchars($skill['category'], ENT_QUOTES, 'UTF-8') ?></p>
+            </article>
+        <?php endforeach; ?>
+    </div>
+</section>
+<?php endif; ?>
+
+<?php if (!empty($projects)): ?>
+<section class="section">
+    <div class="section-head">
+        <p class="eyebrow">Portofolio</p>
+        <h2>Project yang dipublikasikan</h2>
+    </div>
+    <div class="feature-grid">
+        <?php foreach ($projects as $project): ?>
+            <article class="feature-card">
+                <?php if (!empty($project['thumbnail'])): ?>
+                    <img src="<?= htmlspecialchars($project['thumbnail'], ENT_QUOTES, 'UTF-8') ?>"
+                         alt="<?= htmlspecialchars($project['title'], ENT_QUOTES, 'UTF-8') ?>"
+                         loading="lazy">
+                <?php endif; ?>
+                <div style="padding:16px">
+                    <span><?= htmlspecialchars($project['tech'] ?: 'Project kelas', ENT_QUOTES, 'UTF-8') ?></span>
+                    <h3><?= htmlspecialchars($project['title'], ENT_QUOTES, 'UTF-8') ?></h3>
+                    <?php if (!empty($project['description'])): ?>
+                        <p><?= htmlspecialchars($project['description'], ENT_QUOTES, 'UTF-8') ?></p>
+                    <?php endif; ?>
+                    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+                        <?php if (!empty($project['demo_url'])): ?>
+                            <a class="text-link" href="<?= htmlspecialchars($project['demo_url'], ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener">Demo</a>
+                        <?php endif; ?>
+                        <?php if (!empty($project['repo_url'])): ?>
+                            <a class="text-link" href="<?= htmlspecialchars($project['repo_url'], ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener">Repository</a>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </article>
+        <?php endforeach; ?>
+    </div>
+</section>
+<?php endif; ?>
 
 <?php require __DIR__ . '/includes/footer.php'; ?>

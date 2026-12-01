@@ -26,24 +26,10 @@ return [
     ],
 
     'pengurus'   => [
-        ['nama' => 'KHAISAN RAIHAN SAPUTRA',     'jabatan' => 'Ketua Kelas'],
-        ['nama' => 'ADHE I GEDHE MADAREZA',      'jabatan' => 'Wakil Ketua'],
-        ['nama' => 'INES ARDYNINGRUM',           'jabatan' => 'Sekretaris 1'],
-        ['nama' => 'RESIKA DIAN PRANGIRA',       'jabatan' => 'Sekretaris 2'],
-        ['nama' => 'ANGGRAENI LYLA NUREFFENDI',  'jabatan' => 'Bendahara 1'],
-    ],
-
-    'sosmed'     => [
-        'instagram' => [
-            'label'  => 'Instagram',
-            'handle' => '@r1volution24._',
-            'url'    => 'https://www.instagram.com/r1volution24._',
-        ],
-        'tiktok'    => [
-            'label'  => 'TikTok',
-            'handle' => '@r1volution24_',
-            'url'    => 'https://www.tiktok.com/@r1volution24_',
-        ],
+        ['nama' => 'Andi Pratama',   'jabatan' => 'Ketua Kelas'],
+        ['nama' => 'Bima Saputra',   'jabatan' => 'Wakil Ketua'],
+        ['nama' => 'Citra Maharani', 'jabatan' => 'Sekretaris'],
+        ['nama' => 'Dimas Ramadhan', 'jabatan' => 'Bendahara'],
     ],
 
     'perjalanan' => [
@@ -76,22 +62,22 @@ return [
     'pembuat'    => [
         [
             'nama'  => 'ALVIANO IBNU IBRAHIM',
-            'peran' => 'Lead UI/UX & Frontend Engineer',
+            'peran' => 'Pengembang 1',
             'foto'  => '',
         ],
         [
             'nama'  => 'HIZAM AHMAD AL GHIFARI',
-            'peran' => 'Database Support',
+            'peran' => 'Pengembang 2',
             'foto'  => '',
         ],
         [
             'nama'  => 'KHAISAN RAIHAN SAPUTRA',
-            'peran' => 'Project Manager & QA',
+            'peran' => 'Pengembang 3',
             'foto'  => '',
         ],
         [
             'nama'  => 'RIZKY SUMARSONO',
-            'peran' => 'Full-Stack Developer',
+            'peran' => 'Pengembang 4',
             'foto'  => '',
         ],
     ],

@@ -17,22 +17,6 @@ if (!function_exists('rpl_initials')) {
     }
 }
 
-if (!function_exists('rpl_find_siswa')) {
-    /**
-     * Cari siswa berdasarkan nama di daftar $siswa.
-     */
-    function rpl_find_siswa(string $nama, array $daftarSiswa): ?array
-    {
-        $namaDicari = mb_strtolower(trim($nama));
-        foreach ($daftarSiswa as $s) {
-            if (mb_strtolower(trim($s['nama'] ?? '')) === $namaDicari) {
-                return $s;
-            }
-        }
-        return null;
-    }
-}
-
 if (!isset($pageTitle)) {
     $pageTitle = 'XII RPL 1';
 }
@@ -64,10 +48,10 @@ $navItems = [
 
 <header class="site-header">
     <nav class="nav" aria-label="Navigasi utama">
-        <a class="brand" href="./">
+        <a class="brand" href="index.php">
             <img class="brand__logo" src="assets/images/Logo-Kelas-RPL-1.jpg" alt="Logo XII RPL 1">
             <span class="brand__label">
-                XII RPL 1
+                <?= htmlspecialchars($kelas['nama'] ?? 'XII RPL 1', ENT_QUOTES, 'UTF-8') ?>
                 <span><?= htmlspecialchars($kelas['sekolah'] ?? 'SMK Negeri 1 Pacitan', ENT_QUOTES, 'UTF-8') ?></span>
             </span>
         </a>

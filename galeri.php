@@ -2,6 +2,8 @@
 $pageTitle  = 'Galeri — XII RPL 1';
 $activePage = 'galeri';
 $kelas      = require __DIR__ . '/data/kelas.php';
+require __DIR__ . '/includes/public-data.php';
+$kelas      = rpl_public_profile($kelas);
 
 $album = [];
 foreach ($kelas['galeri'] as $foto) {
@@ -16,6 +18,12 @@ require __DIR__ . '/includes/header.php';
     <h1>Dokumentasi kegiatan</h1>
     <p class="lead">Klik foto untuk memperbesar.</p>
 </section>
+
+<?php if (empty($album)): ?>
+    <section class="section">
+        <p class="placeholder">Belum ada foto di galeri.</p>
+    </section>
+<?php endif; ?>
 
 <?php foreach ($album as $namaKategori => $fotos): ?>
     <section class="section">
