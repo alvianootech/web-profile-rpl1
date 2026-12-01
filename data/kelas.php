@@ -26,10 +26,10 @@ return [
     ],
 
     'pengurus'   => [
-        ['nama' => 'Andi Pratama',   'jabatan' => 'Ketua Kelas'],
-        ['nama' => 'Bima Saputra',   'jabatan' => 'Wakil Ketua'],
-        ['nama' => 'Citra Maharani', 'jabatan' => 'Sekretaris'],
-        ['nama' => 'Dimas Ramadhan', 'jabatan' => 'Bendahara'],
+        ['nama' => 'KHAISAN RAIHAN SAPUTRA', 'jabatan' => 'Ketua Kelas', 'foto' => 'assets/images/siswa/contoh-foto-siswa.jpg'],
+        ['nama' => 'ADHE I GEDHE MADAREZA', 'jabatan' => 'Wakil Ketua', 'foto' => 'assets/images/siswa/contoh-foto-siswa.jpg'],
+        ['nama' => 'INES ARDYNINGRUM', 'jabatan' => 'Sekretaris 1', 'foto' => 'assets/images/siswa/contoh-foto-siswa.jpg'],
+        ['nama' => 'ANGGRAENI LYLA NUREFFENDI', 'jabatan' => 'Bendahara 1', 'foto' => 'assets/images/siswa/contoh-foto-siswa.jpg'],
     ],
 
     'perjalanan' => [
@@ -62,22 +62,22 @@ return [
     'pembuat'    => [
         [
             'nama'  => 'ALVIANO IBNU IBRAHIM',
-            'peran' => 'Pengembang 1',
+            'peran' => 'Lead UI/UX & Frontend Engineer',
             'foto'  => '',
         ],
         [
             'nama'  => 'HIZAM AHMAD AL GHIFARI',
-            'peran' => 'Pengembang 2',
+            'peran' => 'Database Support',
             'foto'  => '',
         ],
         [
             'nama'  => 'KHAISAN RAIHAN SAPUTRA',
-            'peran' => 'Pengembang 3',
+            'peran' => 'Project Manager & QA',
             'foto'  => '',
         ],
         [
             'nama'  => 'RIZKY SUMARSONO',
-            'peran' => 'Pengembang 4',
+            'peran' => 'Full-Stack Developer',
             'foto'  => '',
         ],
     ],

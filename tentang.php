@@ -48,9 +48,15 @@ require __DIR__ . '/includes/header.php';
         <?php foreach ($kelas['pengurus'] as $pengurus): ?>
             <li>
                 <article class="person-card">
-                    <span class="person-card__avatar" aria-hidden="true">
-                        <?= htmlspecialchars(rpl_initials($pengurus['nama']), ENT_QUOTES, 'UTF-8') ?>
-                    </span>
+                    <?php if (!empty($pengurus['foto']) && file_exists(__DIR__ . '/' . $pengurus['foto'])): ?>
+                        <img class="person-card__photo"
+                             src="<?= htmlspecialchars($pengurus['foto'], ENT_QUOTES, 'UTF-8') ?>"
+                             alt="Foto <?= htmlspecialchars($pengurus['nama'], ENT_QUOTES, 'UTF-8') ?>">
+                    <?php else: ?>
+                        <span class="person-card__avatar" aria-hidden="true">
+                            <?= htmlspecialchars(rpl_initials($pengurus['nama']), ENT_QUOTES, 'UTF-8') ?>
+                        </span>
+                    <?php endif; ?>
                     <div>
                         <h3><?= htmlspecialchars($pengurus['nama'], ENT_QUOTES, 'UTF-8') ?></h3>
                         <p><?= htmlspecialchars($pengurus['jabatan'], ENT_QUOTES, 'UTF-8') ?></p>
