@@ -130,7 +130,13 @@ function rpl_public_siswa(array $fallback): array
     if (rpl_public_settings() === null) {
         return $fallback;
     }
-    return rpl_public_rows('SELECT nama, jabatan, deskripsi_singkat, foto FROM siswa ORDER BY sort_order, id');
+    $rows = rpl_public_rows('SELECT nama, jabatan, deskripsi_singkat, tentang_saya, foto, sosmed FROM siswa ORDER BY sort_order, id');
+    foreach ($rows as &$row) {
+        if (!empty($row['sosmed'])) {
+            $row['sosmed'] = json_decode($row['sosmed'], true) ?: [];
+        }
+    }
+    return $rows;
 }
 
 function rpl_public_projects(): array
@@ -167,6 +173,19 @@ function rpl_public_contacts(): array
     }
     try {
         return $pdo->query('SELECT * FROM contacts ORDER BY sort_order, id')->fetchAll();
+    } catch (Throwable $exception) {
+        return [];
+    }
+}
+
+function rpl_public_pembuat(): array
+{
+    $pdo = rpl_public_db();
+    if (!$pdo) {
+        return [];
+    }
+    try {
+        return $pdo->query('SELECT nama, peran, foto FROM pembuat ORDER BY sort_order, id')->fetchAll();
     } catch (Throwable $exception) {
         return [];
     }

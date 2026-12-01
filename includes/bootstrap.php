@@ -83,7 +83,9 @@ try {
         nama VARCHAR(150) NOT NULL,
         jabatan VARCHAR(80) NOT NULL DEFAULT 'Anggota',
         deskripsi_singkat VARCHAR(255) DEFAULT NULL,
+        tentang_saya TEXT DEFAULT NULL,
         foto VARCHAR(255) DEFAULT NULL,
+        sosmed JSON DEFAULT NULL,
         sort_order INT NOT NULL DEFAULT 1
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 
@@ -107,6 +109,14 @@ try {
         kategori VARCHAR(80) NOT NULL,
         judul VARCHAR(150) NOT NULL,
         foto VARCHAR(255) NOT NULL,
+        sort_order INT NOT NULL DEFAULT 1
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+$pdo->exec("CREATE TABLE IF NOT EXISTS pembuat (
+        id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        nama VARCHAR(150) NOT NULL,
+        peran VARCHAR(100) DEFAULT NULL,
+        foto VARCHAR(255) DEFAULT NULL,
         sort_order INT NOT NULL DEFAULT 1
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 
@@ -289,9 +299,18 @@ function seed_class_content(PDO $pdo): void
             set_setting($pdo, $k, (string) $v);
         }
 
-        $insSiswa = $pdo->prepare('INSERT INTO siswa (nama, jabatan, deskripsi_singkat, foto, sort_order) VALUES (?, ?, ?, ?, ?)');
+        $insSiswa = $pdo->prepare('INSERT INTO siswa (nama, jabatan, deskripsi_singkat, tentang_saya, foto, sosmed, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?)');
         foreach (array_values($siswa) as $i => $row) {
-            $insSiswa->execute([$row['nama'], $row['jabatan'] ?? 'Anggota', $row['deskripsi_singkat'] ?? '', $row['foto'] ?? '', $i + 1]);
+            $sosmed = !empty($row['sosmed']) ? json_encode($row['sosmed']) : null;
+            $insSiswa->execute([
+                $row['nama'],
+                $row['jabatan'] ?? 'Anggota',
+                $row['deskripsi_singkat'] ?? '',
+                $row['tentang_saya'] ?? '',
+                $row['foto'] ?? '',
+                $sosmed,
+                $i + 1
+            ]);
         }
 
         $insPengurus = $pdo->prepare('INSERT INTO pengurus (nama, jabatan, sort_order) VALUES (?, ?, ?)');
@@ -372,4 +391,5 @@ function crud_handle(PDO $pdo, string $table, array $fields, string $page, strin
         flash('success', "{$noun} berhasil diperbarui.");
     }
     redirect($page);
+    return null;
 }

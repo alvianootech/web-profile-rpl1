@@ -7,6 +7,8 @@ require __DIR__ . '/partials/layout.php';
 $profile = $pdo->query('SELECT * FROM profile WHERE id = 1')->fetch();
 $s = get_settings($pdo);
 $error = null;
+$heroUpload = ['path' => null, 'error' => null];
+$waliUpload = ['path' => null, 'error' => null];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_verify()) {
