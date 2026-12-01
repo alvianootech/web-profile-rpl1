@@ -6,7 +6,7 @@ if (!isset($_SESSION['admin_id'])) {
     redirect('login.php');
 }
 
-$platforms = ['Email', 'Instagram', 'WhatsApp', 'Website', 'Lainnya'];
+$platforms = ['Email', 'Instagram', 'TikTok', 'WhatsApp', 'Website', 'Lainnya'];
 
 $success = null;
 $error = null;

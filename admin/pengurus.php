@@ -4,11 +4,75 @@ require __DIR__ . '/../includes/bootstrap.php';
 require_admin();
 require __DIR__ . '/partials/layout.php';
 
-$error = crud_handle($pdo, 'pengurus', [
-    'nama'       => ['label' => 'Nama', 'required' => true],
-    'jabatan'    => ['label' => 'Jabatan', 'required' => true],
-    'sort_order' => ['int' => true],
-], 'pengurus.php', 'Pengurus');
+$error = null;
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!csrf_verify()) {
+        $error = 'Token keamanan tidak valid.';
+    } else {
+        $action = $_POST['action'] ?? '';
+        $id = (int) ($_POST['id'] ?? 0);
+
+        if ($action === 'delete') {
+            $stmt = $pdo->prepare('SELECT nama FROM pengurus WHERE id = ?');
+            $stmt->execute([$id]);
+            $oldNama = $stmt->fetchColumn();
+            $pdo->prepare('DELETE FROM pengurus WHERE id = ?')->execute([$id]);
+            if ($oldNama) {
+                $pdo->prepare("UPDATE siswa SET jabatan = 'Anggota' WHERE LOWER(TRIM(nama)) = LOWER(TRIM(?))")
+                    ->execute([$oldNama]);
+            }
+            flash('success', 'Pengurus berhasil dihapus.');
+            redirect('pengurus.php');
+        }
+
+        if ($action === 'add' || $action === 'edit') {
+            $nama = trim($_POST['nama'] ?? '');
+            $jabatan = trim($_POST['jabatan'] ?? '');
+            $sort = (int) ($_POST['sort_order'] ?? 0);
+
+            if ($nama === '') {
+                $error = 'Nama wajib diisi.';
+            } elseif ($jabatan === '') {
+                $error = 'Jabatan wajib diisi.';
+            } else {
+                if ($sort <= 0) {
+                    if ($action === 'edit') {
+                        $stmt = $pdo->prepare('SELECT sort_order FROM pengurus WHERE id = ?');
+                        $stmt->execute([$id]);
+                        $sort = (int) ($stmt->fetchColumn() ?: next_sort_order($pdo, 'pengurus'));
+                    } else {
+                        $sort = next_sort_order($pdo, 'pengurus');
+                    }
+                }
+
+                if ($action === 'add') {
+                    $pdo->prepare('INSERT INTO pengurus (nama, jabatan, sort_order) VALUES (?, ?, ?)')
+                        ->execute([$nama, $jabatan, $sort]);
+                    $pdo->prepare('UPDATE siswa SET jabatan = ? WHERE LOWER(TRIM(nama)) = LOWER(TRIM(?))')
+                        ->execute([$jabatan, $nama]);
+                    flash('success', 'Pengurus berhasil ditambahkan.');
+                } else {
+                    $stmt = $pdo->prepare('SELECT nama FROM pengurus WHERE id = ?');
+                    $stmt->execute([$id]);
+                    $oldNama = (string) ($stmt->fetchColumn() ?: '');
+
+                    $pdo->prepare('UPDATE pengurus SET nama = ?, jabatan = ?, sort_order = ? WHERE id = ?')
+                        ->execute([$nama, $jabatan, $sort, $id]);
+
+                    if ($oldNama !== '' && mb_strtolower(trim($oldNama)) !== mb_strtolower(trim($nama))) {
+                        $pdo->prepare("UPDATE siswa SET jabatan = 'Anggota' WHERE LOWER(TRIM(nama)) = LOWER(TRIM(?))")
+                            ->execute([$oldNama]);
+                    }
+                    $pdo->prepare('UPDATE siswa SET jabatan = ? WHERE LOWER(TRIM(nama)) = LOWER(TRIM(?))')
+                        ->execute([$jabatan, $nama]);
+                    flash('success', 'Pengurus berhasil diperbarui.');
+                }
+                redirect('pengurus.php');
+            }
+        }
+    }
+}
 
 $edit = null;
 $showForm = isset($_GET['edit']);
@@ -25,6 +89,7 @@ if ($error) {
 }
 
 $rows = $pdo->query('SELECT * FROM pengurus ORDER BY sort_order, id')->fetchAll();
+$siswaNames = $pdo->query('SELECT nama FROM siswa ORDER BY sort_order, id')->fetchAll(PDO::FETCH_COLUMN);
 
 admin_head('Pengurus Kelas', $error);
 ?>
@@ -47,7 +112,10 @@ admin_head('Pengurus Kelas', $error);
             <div class="form-grid form-grid-3">
               <div class="field">
                 <label for="nama">Nama</label>
-                <input type="text" id="nama" name="nama" value="<?php echo e($edit['nama'] ?? ''); ?>" required>
+                <input type="text" id="nama" name="nama" list="daftar-siswa" value="<?php echo e($edit['nama'] ?? ''); ?>" required>
+                <datalist id="daftar-siswa">
+                  <?php foreach ($siswaNames as $sn): ?><option value="<?php echo e($sn); ?>"><?php endforeach; ?>
+                </datalist>
               </div>
               <div class="field">
                 <label for="jabatan">Jabatan</label>

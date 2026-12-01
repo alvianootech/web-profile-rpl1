@@ -6,6 +6,41 @@ require __DIR__ . '/partials/layout.php';
 
 $error = null;
 
+if (!function_exists('sync_siswa_pengurus')) {
+    function sync_siswa_pengurus(PDO $pdo, string $oldNama, string $newNama, string $jabatan): void
+    {
+        $isPengurus = mb_strtolower(trim($jabatan)) !== 'anggota';
+
+        $lookupNama = $oldNama !== '' ? $oldNama : $newNama;
+        $findStmt = $pdo->prepare('SELECT id FROM pengurus WHERE LOWER(TRIM(nama)) = LOWER(TRIM(?)) LIMIT 1');
+        $findStmt->execute([$lookupNama]);
+        $pengurusId = $findStmt->fetchColumn();
+
+        if (!$pengurusId && $oldNama !== $newNama) {
+            $findStmt->execute([$newNama]);
+            $pengurusId = $findStmt->fetchColumn();
+        }
+
+        if (!$isPengurus) {
+            if ($oldNama !== '') {
+                $pdo->prepare('DELETE FROM pengurus WHERE LOWER(TRIM(nama)) = LOWER(TRIM(?))')->execute([$oldNama]);
+            }
+            if ($newNama !== '' && mb_strtolower(trim($oldNama)) !== mb_strtolower(trim($newNama))) {
+                $pdo->prepare('DELETE FROM pengurus WHERE LOWER(TRIM(nama)) = LOWER(TRIM(?))')->execute([$newNama]);
+            }
+            return;
+        }
+
+        if ($pengurusId) {
+            $pdo->prepare('UPDATE pengurus SET nama = ?, jabatan = ? WHERE id = ?')
+                ->execute([$newNama, $jabatan, $pengurusId]);
+        } else {
+            $pdo->prepare('INSERT INTO pengurus (nama, jabatan, sort_order) VALUES (?, ?, ?)')
+                ->execute([$newNama, $jabatan, next_sort_order($pdo, 'pengurus')]);
+        }
+    }
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_verify()) {
         $error = 'Token keamanan tidak valid.';
@@ -14,12 +49,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $id = (int) ($_POST['id'] ?? 0);
 
         if ($action === 'delete') {
-            $stmt = $pdo->prepare('SELECT foto FROM siswa WHERE id = ?');
+            $stmt = $pdo->prepare('SELECT nama, foto FROM siswa WHERE id = ?');
             $stmt->execute([$id]);
             $row = $stmt->fetch();
             if ($row) {
                 delete_uploaded_file($row['foto']);
                 $pdo->prepare('DELETE FROM siswa WHERE id = ?')->execute([$id]);
+                $pdo->prepare('DELETE FROM pengurus WHERE LOWER(TRIM(nama)) = LOWER(TRIM(?))')->execute([$row['nama']]);
             }
             flash('success', 'Anggota berhasil dihapus.');
             redirect('siswa.php');
@@ -29,6 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $nama = trim($_POST['nama'] ?? '');
             $jabatan = trim($_POST['jabatan'] ?? '') ?: 'Anggota';
             $deskripsi = trim($_POST['deskripsi_singkat'] ?? '');
+            $tentangSaya = trim($_POST['tentang_saya'] ?? '');
             $sort = (int) ($_POST['sort_order'] ?? 0);
 
             $existing = null;
@@ -59,13 +96,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $sort = $existing['sort_order'] ?? next_sort_order($pdo, 'siswa');
                     }
 
+                    $sosmedIg = trim($_POST['sosmed_instagram'] ?? '');
+                    $sosmedTt = trim($_POST['sosmed_tiktok'] ?? '');
+                    
+                    $sosmedData = [];
+                    if (!empty($existing['sosmed']) && is_string($existing['sosmed'])) {
+                        $decoded = json_decode($existing['sosmed'], true);
+                        if (is_array($decoded)) {
+                            $sosmedData = $decoded;
+                        }
+                    }
+                    if ($sosmedIg !== '') {
+                        $sosmedData['instagram'] = $sosmedIg;
+                    } else {
+                        unset($sosmedData['instagram']);
+                    }
+                    if ($sosmedTt !== '') {
+                        $sosmedData['tiktok'] = $sosmedTt;
+                    } else {
+                        unset($sosmedData['tiktok']);
+                    }
+                    $sosmedJson = $sosmedData ? json_encode($sosmedData, JSON_UNESCAPED_SLASHES) : null;
+                    $tentangVal = $tentangSaya !== '' ? $tentangSaya : null;
+
                     if ($action === 'add') {
-                        $pdo->prepare('INSERT INTO siswa (nama, jabatan, deskripsi_singkat, foto, sort_order) VALUES (?,?,?,?,?)')
-                            ->execute([$nama, $jabatan, $deskripsi, $foto, $sort]);
+                        $pdo->prepare('INSERT INTO siswa (nama, jabatan, deskripsi_singkat, tentang_saya, foto, sosmed, sort_order) VALUES (?,?,?,?,?,?,?)')
+                            ->execute([$nama, $jabatan, $deskripsi, $tentangVal, $foto, $sosmedJson, $sort]);
+                        sync_siswa_pengurus($pdo, '', $nama, $jabatan);
                         flash('success', 'Anggota berhasil ditambahkan.');
                     } else {
-                        $pdo->prepare('UPDATE siswa SET nama=?, jabatan=?, deskripsi_singkat=?, foto=?, sort_order=? WHERE id=?')
-                            ->execute([$nama, $jabatan, $deskripsi, $foto, $sort, $id]);
+                        $pdo->prepare('UPDATE siswa SET nama=?, jabatan=?, deskripsi_singkat=?, tentang_saya=?, foto=?, sosmed=?, sort_order=? WHERE id=?')
+                            ->execute([$nama, $jabatan, $deskripsi, $tentangVal, $foto, $sosmedJson, $sort, $id]);
+                        sync_siswa_pengurus($pdo, (string) ($existing['nama'] ?? ''), $nama, $jabatan);
                         flash('success', 'Anggota berhasil diperbarui.');
                     }
                     redirect('siswa.php');
@@ -90,12 +152,35 @@ if ($error && $_SERVER['REQUEST_METHOD'] === 'POST') {
         'nama' => $_POST['nama'] ?? '',
         'jabatan' => $_POST['jabatan'] ?? 'Anggota',
         'deskripsi_singkat' => $_POST['deskripsi_singkat'] ?? '',
+        'tentang_saya' => $_POST['tentang_saya'] ?? '',
+        'sosmed' => json_encode(array_filter([
+            'instagram' => trim($_POST['sosmed_instagram'] ?? ''),
+            'tiktok' => trim($_POST['sosmed_tiktok'] ?? ''),
+        ])),
         'foto' => '',
         'sort_order' => $_POST['sort_order'] ?? '',
     ];
     if (empty($edit['id'])) {
         $edit = null;
     }
+}
+
+$editSosmed = [];
+if (!empty($edit['sosmed']) && is_string($edit['sosmed'])) {
+    $editSosmed = json_decode($edit['sosmed'], true) ?: [];
+}
+
+$opsiJabatan = ['Anggota', 'Ketua Kelas', 'Wakil Ketua', 'Sekretaris', 'Bendahara'];
+$pengurusJabatans = $pdo->query('SELECT jabatan FROM pengurus ORDER BY sort_order, id')->fetchAll(PDO::FETCH_COLUMN);
+foreach ($pengurusJabatans as $pj) {
+    $pj = trim((string) $pj);
+    if ($pj !== '' && !in_array($pj, $opsiJabatan, true)) {
+        $opsiJabatan[] = $pj;
+    }
+}
+$currentJabatan = trim((string) ($edit['jabatan'] ?? 'Anggota')) ?: 'Anggota';
+if (!in_array($currentJabatan, $opsiJabatan, true)) {
+    $opsiJabatan[] = $currentJabatan;
 }
 
 $rows = $pdo->query('SELECT * FROM siswa ORDER BY sort_order, id')->fetchAll();
@@ -131,14 +216,30 @@ admin_head('Anggota Kelas', $error);
               </div>
               <div class="field">
                 <label for="jabatan">Jabatan</label>
-                <input type="text" id="jabatan" name="jabatan" list="daftar-jabatan" value="<?php echo e($edit['jabatan'] ?? 'Anggota'); ?>">
-                <datalist id="daftar-jabatan">
-                  <option value="Ketua Kelas"><option value="Wakil Ketua"><option value="Sekretaris"><option value="Bendahara"><option value="Anggota">
-                </datalist>
+                <select id="jabatan" name="jabatan">
+                  <?php foreach ($opsiJabatan as $opsi): ?>
+                    <option value="<?php echo e($opsi); ?>" <?php echo $currentJabatan === $opsi ? 'selected' : ''; ?>>
+                      <?php echo e($opsi); ?>
+                    </option>
+                  <?php endforeach; ?>
+                </select>
+                <span class="field-hint">Memilih selain Anggota otomatis menyinkronkan ke data Pengurus.</span>
               </div>
               <div class="field field-full">
                 <label for="deskripsi_singkat">Deskripsi Singkat</label>
                 <input type="text" id="deskripsi_singkat" name="deskripsi_singkat" maxlength="255" value="<?php echo e($edit['deskripsi_singkat'] ?? ''); ?>" placeholder="Anggota XII RPL 1.">
+              </div>
+              <div class="field field-full">
+                <label for="tentang_saya">Tentang Saya (Modal Profil)</label>
+                <textarea id="tentang_saya" name="tentang_saya" rows="3" placeholder="Cerita singkat atau minat siswa..."><?php echo e($edit['tentang_saya'] ?? ''); ?></textarea>
+              </div>
+              <div class="field">
+                <label for="sosmed_instagram">Link Instagram</label>
+                <input type="url" id="sosmed_instagram" name="sosmed_instagram" value="<?php echo e($editSosmed['instagram'] ?? ''); ?>" placeholder="https://instagram.com/username">
+              </div>
+              <div class="field">
+                <label for="sosmed_tiktok">Link TikTok</label>
+                <input type="url" id="sosmed_tiktok" name="sosmed_tiktok" value="<?php echo e($editSosmed['tiktok'] ?? ''); ?>" placeholder="https://tiktok.com/@username">
               </div>
               <div class="field">
                 <label for="sort_order">Urutan</label>

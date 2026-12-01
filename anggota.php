@@ -5,6 +5,9 @@ $kelasFile  = __DIR__ . '/data/kelas.php';
 $siswaFile  = __DIR__ . '/data/siswa.php';
 $kelas      = is_file($kelasFile) ? require $kelasFile : [];
 $siswa      = is_file($siswaFile) ? require $siswaFile : [];
+require_once __DIR__ . '/includes/public-data.php';
+$kelas      = rpl_public_profile($kelas);
+$siswa      = rpl_public_siswa($siswa);
 
 require __DIR__ . '/includes/header.php';
 ?>
@@ -16,7 +19,7 @@ require __DIR__ . '/includes/header.php';
         <p class="lead">Cari nama atau jabatan di kolom pencarian.</p>
     </div>
     <span class="count-pill">
-        <?= (int) ($kelas['statistik']['siswa'] ?? 0) ?> siswa
+        <?= count($siswa) ?> siswa
     </span>
 </section>
 
@@ -24,7 +27,7 @@ require __DIR__ . '/includes/header.php';
     <div class="section-head section-head--split">
         <div>
             <p class="eyebrow">Daftar siswa</p>
-            <h2>Anggota XII RPL 1</h2>
+            <h2>Anggota <?= htmlspecialchars($kelas['nama'] ?? 'XII RPL 1', ENT_QUOTES, 'UTF-8') ?></h2>
         </div>
         <div class="search-field">
             <label for="search-anggota">Cari anggota</label>
@@ -35,10 +38,21 @@ require __DIR__ . '/includes/header.php';
 
     <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
 
+    <?php if (empty($siswa)): ?>
+        <p class="placeholder">Belum ada data anggota.</p>
+    <?php else: ?>
     <ul class="member-grid">
         <?php foreach ($siswa as $anggota): ?>
+            <?php
+            $nama     = (string) ($anggota['nama'] ?? '');
+            $jabatan  = (string) ($anggota['jabatan'] ?? 'Anggota');
+            $desc     = (string) ($anggota['deskripsi_singkat'] ?? '');
+            $tentang  = (string) ($anggota['tentang_saya'] ?? '');
+            $fotoUrl  = rpl_public_photo_valid($anggota['foto'] ?? '');
+            $initials = rpl_initials($nama);
+            ?>
             <li data-search="<?= htmlspecialchars(
-                $anggota['nama'] . ' ' . $anggota['jabatan'] . ' ' . $anggota['deskripsi_singkat'],
+                $nama . ' ' . $jabatan . ' ' . $desc,
                 ENT_QUOTES,
                 'UTF-8'
             ) ?>">
@@ -46,27 +60,33 @@ require __DIR__ . '/includes/header.php';
                          tabindex="0"
                          role="button"
                          aria-haspopup="dialog"
-                         aria-label="Lihat profil <?= htmlspecialchars($anggota['nama'], ENT_QUOTES, 'UTF-8') ?>"
+                         aria-label="Lihat profil <?= htmlspecialchars($nama, ENT_QUOTES, 'UTF-8') ?>"
                          data-detail="<?= htmlspecialchars(json_encode([
-                             'nama'         => $anggota['nama'],
-                             'jabatan'      => $anggota['jabatan'],
-                             'tentang_saya' => $anggota['tentang_saya'] ?? $anggota['deskripsi_singkat'],
-                             'foto'         => $anggota['foto'],
-                             'initials'     => rpl_initials($anggota['nama']),
+                             'nama'         => $nama,
+                             'jabatan'      => $jabatan,
+                             'tentang_saya' => $tentang !== '' ? $tentang : $desc,
+                             'foto'         => $fotoUrl,
+                             'initials'     => $initials,
                              'sosmed'       => $anggota['sosmed'] ?? [],
                          ], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP), ENT_QUOTES, 'UTF-8') ?>">
-                    <div class="member-card__photo">
-                        <img src="<?= htmlspecialchars($anggota['foto'], ENT_QUOTES, 'UTF-8') ?>"
-                             alt="Foto <?= htmlspecialchars($anggota['nama'], ENT_QUOTES, 'UTF-8') ?>"
-                             loading="lazy">
-                        <span class="member-card__initials" aria-hidden="true">
-                            <?= htmlspecialchars(rpl_initials($anggota['nama']), ENT_QUOTES, 'UTF-8') ?>
-                        </span>
+                    <div class="member-card__photo<?= $fotoUrl === '' ? ' member-card__photo--empty' : '' ?>">
+                        <?php if ($fotoUrl !== ''): ?>
+                            <img src="<?= htmlspecialchars($fotoUrl, ENT_QUOTES, 'UTF-8') ?>"
+                                 alt="Foto <?= htmlspecialchars($nama, ENT_QUOTES, 'UTF-8') ?>"
+                                 loading="lazy">
+                            <span class="member-card__initials" aria-hidden="true">
+                                <?= htmlspecialchars($initials, ENT_QUOTES, 'UTF-8') ?>
+                            </span>
+                        <?php else: ?>
+                            <span class="member-card__avatar" aria-hidden="true">
+                                <?= htmlspecialchars($initials, ENT_QUOTES, 'UTF-8') ?>
+                            </span>
+                        <?php endif; ?>
                     </div>
                     <div class="member-card__body">
-                        <h2><?= htmlspecialchars($anggota['nama'], ENT_QUOTES, 'UTF-8') ?></h2>
-                        <p class="member-card__role"><?= htmlspecialchars($anggota['jabatan'], ENT_QUOTES, 'UTF-8') ?></p>
-                        <p class="member-card__desc"><?= htmlspecialchars($anggota['deskripsi_singkat'], ENT_QUOTES, 'UTF-8') ?></p>
+                        <h2><?= htmlspecialchars($nama, ENT_QUOTES, 'UTF-8') ?></h2>
+                        <p class="member-card__role"><?= htmlspecialchars($jabatan, ENT_QUOTES, 'UTF-8') ?></p>
+                        <p class="member-card__desc"><?= htmlspecialchars($desc, ENT_QUOTES, 'UTF-8') ?></p>
                         <span class="member-card__more">
                             Lihat selengkapnya
                             <svg class="icon icon--arrow" viewBox="0 0 24 24" aria-hidden="true">
@@ -80,6 +100,7 @@ require __DIR__ . '/includes/header.php';
     </ul>
 
     <p class="placeholder search-empty" id="search-empty" hidden>Tidak ada anggota yang cocok.</p>
+    <?php endif; ?>
 </section>
 
 <!-- Modal Dialog Detail Siswa -->

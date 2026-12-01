@@ -25,10 +25,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($upload['error']) { $error = $upload['error']; }
                 if (!$error) {
                     $fotoPath = '';
+                    $existingSort = 0;
                     if ($action === 'edit') {
-                        $stmt = $pdo->prepare('SELECT foto FROM pembuat WHERE id=?');
+                        $stmt = $pdo->prepare('SELECT foto, sort_order FROM pembuat WHERE id=?');
                         $stmt->execute([(int)$_POST['id']]);
-                        $fotoPath = $stmt->fetchColumn() ?: '';
+                        $rowPembuat = $stmt->fetch();
+                        $fotoPath = $rowPembuat['foto'] ?? '';
+                        $existingSort = (int) ($rowPembuat['sort_order'] ?? 0);
+                    }
+                    if ($sort_order <= 0) {
+                        $sort_order = $existingSort ?: next_sort_order($pdo, 'pembuat');
                     }
                     if ($upload['path']) { delete_uploaded_file($fotoPath); $fotoPath = $upload['path']; }
                     if ($action === 'add') {
@@ -64,7 +70,7 @@ if (isset($_GET['edit']) && $_GET['edit'] !== 'new') {
 
 $rows = $pdo->query('SELECT * FROM pembuat ORDER BY sort_order, id')->fetchAll();
 
-admin_head('Pembuat');
+admin_head('Pembuat', $error);
 ?>
 
 <?php if (!$showForm): ?>
