@@ -11,8 +11,6 @@ $cards = [
     ['Pengurus',  $count('pengurus'),   'pengurus.php'],
     ['Foto Galeri', $count('galeri'),   'galeri.php'],
     ['Jejak Kelas', $count('perjalanan'), 'perjalanan.php'],
-    ['Kompetensi', $count('skills'),    'skills.php'],
-    ['Kegiatan & Project', $count('projects'), 'projects.php'],
     ['Kontak',    $count('contacts'),   'contacts.php'],
 ];
 

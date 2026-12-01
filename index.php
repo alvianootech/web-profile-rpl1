@@ -4,8 +4,6 @@ $activePage = 'index';
 $kelas      = require __DIR__ . '/data/kelas.php';
 require __DIR__ . '/includes/public-data.php';
 $kelas      = rpl_public_profile($kelas);
-$projects   = rpl_public_projects();
-$skills     = rpl_public_skills();
 
 require __DIR__ . '/includes/header.php';
 ?>
@@ -102,56 +100,5 @@ require __DIR__ . '/includes/header.php';
     </div>
 </section>
 
-<?php if (!empty($skills)): ?>
-<section class="section">
-    <div class="section-head">
-        <p class="eyebrow">Kemampuan</p>
-        <h2>Skills kelas</h2>
-    </div>
-    <div class="feature-grid">
-        <?php foreach ($skills as $skill): ?>
-            <article class="feature-card" style="padding:20px">
-                <strong><?= htmlspecialchars($skill['name'], ENT_QUOTES, 'UTF-8') ?></strong>
-                <p><?= htmlspecialchars($skill['category'], ENT_QUOTES, 'UTF-8') ?></p>
-            </article>
-        <?php endforeach; ?>
-    </div>
-</section>
-<?php endif; ?>
-
-<?php if (!empty($projects)): ?>
-<section class="section">
-    <div class="section-head">
-        <p class="eyebrow">Portofolio</p>
-        <h2>Project yang dipublikasikan</h2>
-    </div>
-    <div class="feature-grid">
-        <?php foreach ($projects as $project): ?>
-            <article class="feature-card">
-                <?php if (!empty($project['thumbnail'])): ?>
-                    <img src="<?= htmlspecialchars($project['thumbnail'], ENT_QUOTES, 'UTF-8') ?>"
-                         alt="<?= htmlspecialchars($project['title'], ENT_QUOTES, 'UTF-8') ?>"
-                         loading="lazy">
-                <?php endif; ?>
-                <div style="padding:16px">
-                    <span><?= htmlspecialchars($project['tech'] ?: 'Project kelas', ENT_QUOTES, 'UTF-8') ?></span>
-                    <h3><?= htmlspecialchars($project['title'], ENT_QUOTES, 'UTF-8') ?></h3>
-                    <?php if (!empty($project['description'])): ?>
-                        <p><?= htmlspecialchars($project['description'], ENT_QUOTES, 'UTF-8') ?></p>
-                    <?php endif; ?>
-                    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
-                        <?php if (!empty($project['demo_url'])): ?>
-                            <a class="text-link" href="<?= htmlspecialchars($project['demo_url'], ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener">Demo</a>
-                        <?php endif; ?>
-                        <?php if (!empty($project['repo_url'])): ?>
-                            <a class="text-link" href="<?= htmlspecialchars($project['repo_url'], ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener">Repository</a>
-                        <?php endif; ?>
-                    </div>
-                </div>
-            </article>
-        <?php endforeach; ?>
-    </div>
-</section>
-<?php endif; ?>
 
 <?php require __DIR__ . '/includes/footer.php'; ?>

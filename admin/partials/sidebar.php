@@ -27,8 +27,6 @@ $sections = [
         ['pengurus.php',  'Pengurus',      'badge'],
         ['perjalanan.php', 'Jejak Kelas',  'route'],
         ['galeri.php',    'Galeri',        'image'],
-        ['skills.php',    'Kompetensi',    'pulse'],
-        ['projects.php',  'Kegiatan & Project', 'folder'],
         ['contacts.php',  'Kontak',        'phone'],
     ],
     'Pengaturan' => [
