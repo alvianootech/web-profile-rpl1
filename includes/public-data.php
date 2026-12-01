@@ -92,6 +92,11 @@ function rpl_public_profile(array $fallback): array
         // Static fallback is intentional.
     }
 
+    $pembuat = rpl_public_pembuat();
+    if (!empty($pembuat)) {
+        $fallback['pembuat'] = $pembuat;
+    }
+
     $s = rpl_public_settings();
     if ($s === null) {
         return $fallback;

@@ -8,13 +8,14 @@ return [
     'nama'       => 'XII RPL 1',
     'sekolah'    => 'SMK Negeri 1',
     'angkatan'   => '2024',
-    'hero_foto'  => 'assets/images/hero/hero-placeholder.svg',
+    'hero_foto'  => 'assets/images/hero/contoh-foto-hero.jpg',
+    'hero_lead'  => 'Belajar, berkarya, dan tumbuh bersama.',
     'deskripsi'  => 'Kelas XII RPL 1 yang tumbuh bersama melalui kegiatan belajar, proyek, dan dokumentasi kelas.',
 
     'wali_kelas' => [
         'nama'       => 'Nama Wali Kelas',
         'peran'      => 'Wali Kelas',
-        'foto'       => 'assets/images/guru/wali-kelas-placeholder.svg',
+        'foto'       => 'assets/images/guru/contoh-foto-guru.jpg',
         'keterangan' => 'Pendamping kelas dalam proses belajar, kegiatan, dan perkembangan siswa.',
     ],
 
@@ -50,12 +51,12 @@ return [
     ],
 
     'galeri'     => [
-        ['kategori' => 'Kegiatan Kelas', 'judul' => 'Diskusi Kelas',     'foto' => 'assets/images/galeri/placeholder-1.svg'],
-        ['kategori' => 'Kegiatan Kelas', 'judul' => 'Presentasi Bareng', 'foto' => 'assets/images/galeri/placeholder-2.svg'],
-        ['kategori' => 'Proyek',         'judul' => 'Pengerjaan Proyek', 'foto' => 'assets/images/galeri/placeholder-3.svg'],
-        ['kategori' => 'Proyek',         'judul' => 'Uji Coba Aplikasi', 'foto' => 'assets/images/galeri/placeholder-4.svg'],
-        ['kategori' => 'Foto Bersama',   'judul' => 'Foto Kelas',        'foto' => 'assets/images/galeri/placeholder-5.svg'],
-        ['kategori' => 'Foto Bersama',   'judul' => 'Hari Biasa',        'foto' => 'assets/images/galeri/placeholder-6.svg'],
+        ['kategori' => 'Kegiatan Kelas', 'judul' => 'Diskusi Kelas',     'foto' => 'assets/images/galeri/contoh-foto-galeri-1.jpg'],
+        ['kategori' => 'Kegiatan Kelas', 'judul' => 'Presentasi Bareng', 'foto' => 'assets/images/galeri/contoh-foto-galeri-1.jpg'],
+        ['kategori' => 'Proyek',         'judul' => 'Pengerjaan Proyek', 'foto' => 'assets/images/galeri/contoh-foto-galeri-1.jpg'],
+        ['kategori' => 'Proyek',         'judul' => 'Uji Coba Aplikasi', 'foto' => 'assets/images/galeri/contoh-foto-galeri-1.jpg'],
+        ['kategori' => 'Foto Bersama',   'judul' => 'Foto Kelas',        'foto' => 'assets/images/galeri/contoh-foto-galeri-1.jpg'],
+        ['kategori' => 'Foto Bersama',   'judul' => 'Hari Biasa',        'foto' => 'assets/images/galeri/contoh-foto-galeri-1.jpg'],
     ],
 
     'pembuat'    => [

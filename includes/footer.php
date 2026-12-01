@@ -8,11 +8,13 @@ if (!isset($siswa)) {
     $siswa = is_file($siswaFile) ? require $siswaFile : [];
 }
 
-$pembuat = $kelas['pembuat'] ?? [
-    'nama' => 'Nama Pembuat',
-    'peran' => 'Peran',
-    'foto' => '',
-];
+$pembuatRows = $kelas['pembuat'] ?? [];
+$pembuat = is_array($pembuatRows) && isset($pembuatRows[0]) && is_array($pembuatRows[0])
+    ? $pembuatRows[0]
+    : (is_array($pembuatRows) ? $pembuatRows : []);
+$creatorName = trim((string) ($pembuat['nama'] ?? 'Nama Pembuat'));
+$creatorRole = trim((string) ($pembuat['peran'] ?? 'Peran'));
+$initials = rpl_initials($creatorName);
 
 $footerLinks = [
     'index.php'  => 'Beranda',
@@ -80,8 +82,8 @@ $footerLinks = [
                     <?= htmlspecialchars($initials, ENT_QUOTES, 'UTF-8') ?>
                 </div>
                 <div>
-                    <p class="creator-name"><?= htmlspecialchars($pembuat['nama'], ENT_QUOTES, 'UTF-8') ?></p>
-                    <p class="creator-role"><?= htmlspecialchars($pembuat['peran'], ENT_QUOTES, 'UTF-8') ?></p>
+                    <p class="creator-name"><?= htmlspecialchars($creatorName, ENT_QUOTES, 'UTF-8') ?></p>
+                    <p class="creator-role"><?= htmlspecialchars($creatorRole, ENT_QUOTES, 'UTF-8') ?></p>
                 </div>
             </div>
         </div>

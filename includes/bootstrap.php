@@ -328,6 +328,16 @@ function seed_class_content(PDO $pdo): void
             $insGaleri->execute([$row['kategori'], $row['judul'], $row['foto'], $i + 1]);
         }
 
+        $insPembuat = $pdo->prepare('INSERT INTO pembuat (nama, peran, foto, sort_order) VALUES (?, ?, ?, ?)');
+        foreach (array_values($kelas['pembuat'] ?? []) as $i => $row) {
+            $insPembuat->execute([
+                $row['nama'],
+                $row['peran'] ?? '',
+                $row['foto'] ?? '',
+                $i + 1,
+            ]);
+        }
+
         set_setting($pdo, 'seeded', '1');
         $pdo->commit();
     } catch (Throwable $exception) {
