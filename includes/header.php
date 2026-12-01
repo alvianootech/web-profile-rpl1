@@ -42,10 +42,10 @@ if (!isset($activePage)) {
 }
 
 $navItems = [
-    'index'   => ['label' => 'Beranda', 'href' => './'],
-    'tentang' => ['label' => 'Tentang', 'href' => 'tentang'],
-    'anggota' => ['label' => 'Anggota', 'href' => 'anggota'],
-    'galeri'  => ['label' => 'Galeri',  'href' => 'galeri'],
+    'index'   => ['label' => 'Beranda', 'href' => 'index.php'],
+    'tentang' => ['label' => 'Tentang', 'href' => 'tentang.php'],
+    'anggota' => ['label' => 'Anggota', 'href' => 'anggota.php'],
+    'galeri'  => ['label' => 'Galeri',  'href' => 'galeri.php'],
 ];
 ?>
 <!DOCTYPE html>

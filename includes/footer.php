@@ -19,10 +19,10 @@ if (!is_array($pembuat) || $pembuat === []) {
 }
 
 $footerLinks = [
-    './'      => 'Beranda',
-    'tentang' => 'Tentang',
-    'anggota' => 'Anggota',
-    'galeri'  => 'Galeri',
+    'index.php'  => 'Beranda',
+    'tentang.php' => 'Tentang',
+    'anggota.php' => 'Anggota',
+    'galeri.php'  => 'Galeri',
 ];
 ?>
 </main>
