@@ -76,22 +76,22 @@ return [
     'pembuat'    => [
         [
             'nama'  => 'ALVIANO IBNU IBRAHIM',
-            'peran' => 'Pengembang 1',
+            'peran' => 'Lead UI/UX & Frontend Engineer',
             'foto'  => '',
         ],
         [
             'nama'  => 'HIZAM AHMAD AL GHIFARI',
-            'peran' => 'Pengembang 2',
+            'peran' => 'Database Support',
             'foto'  => '',
         ],
         [
             'nama'  => 'KHAISAN RAIHAN SAPUTRA',
-            'peran' => 'Pengembang 3',
+            'peran' => 'Project Manager & QA',
             'foto'  => '',
         ],
         [
             'nama'  => 'RIZKY SUMARSONO',
-            'peran' => 'Pengembang 4',
+            'peran' => 'Full-Stack Developer',
             'foto'  => '',
         ],
     ],
