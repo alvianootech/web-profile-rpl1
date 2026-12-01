@@ -4,6 +4,19 @@
  * Halaman pemanggil sebaiknya menetapkan $pageTitle dan $activePage.
  */
 
+if (!function_exists('rpl_find_siswa')) {
+    function rpl_find_siswa(string $nama, array $daftarSiswa): ?array
+    {
+        $namaDicari = mb_strtolower(trim($nama));
+        foreach ($daftarSiswa as $s) {
+            if (mb_strtolower(trim($s['nama'] ?? '')) === $namaDicari) {
+                return $s;
+            }
+        }
+        return null;
+    }
+}
+
 if (!function_exists('rpl_initials')) {
     function rpl_initials(string $nama): string
     {
