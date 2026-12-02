@@ -619,6 +619,7 @@ h3 {
     display: grid;
     place-items: center;
     overflow-y: auto;
+    opacity: 1;
 }
 
 .modal-siswa:not([open]) {
@@ -639,7 +640,7 @@ h3 {
     border-radius: 20px;
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
     overflow: hidden;
-    animation: modalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    /* Animation handled by GSAP */
 }
 
 @keyframes modalPop {
@@ -1438,4 +1439,129 @@ h3 {
     .hero__sign {
         transform: none;
     }
+}
+
+/* === ANIMASI SCROLL REVEAL === */
+.reveal {
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+.reveal.reveal-visible {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+}
+
+/* === ANIMASI STAGGER === */
+@keyframes staggerFadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.stagger-item {
+    animation: staggerFadeInUp 0.5s ease-out forwards;
+}
+
+/* === ANIMASI FILTER SEARCH === */
+@keyframes filterFadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.member-grid > li {
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.member-grid > li.filter-visible {
+    animation: filterFadeInUp 0.3s ease-out forwards;
+}
+
+/* === ANIMASI MODAL DIALOG === */
+@keyframes modalBackdropFadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes modalSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.modal-siswa {
+    /* Animation handled by GSAP */
+    transition: none;
+}
+
+.modal-siswa::backdrop {
+    /* Animation handled by GSAP */
+    animation: none;
+}
+
+.modal-siswa__dialog {
+    /* Animation handled by GSAP */
+    animation: none;
+}
+
+.modal-siswa:not(.modal-visible) .modal-siswa__dialog {
+    animation: none;
+    opacity: 0;
+    transform: translateY(30px);
+}
+
+/* === ANIMASI LIGHTBOX === */
+@keyframes lightboxBackdropFadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes lightboxImageFadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.lightbox::backdrop {
+    animation: lightboxBackdropFadeIn 0.2s ease-out forwards;
+}
+
+.lightbox__image {
+    animation: lightboxImageFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.lightbox:not(.lightbox-visible) .lightbox__image {
+    animation: none;
+    opacity: 0;
+    transform: scale(0.95);
 }
