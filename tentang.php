@@ -7,6 +7,7 @@ $kelas      = is_file($kelasFile) ? require $kelasFile : [];
 $siswa      = is_file($siswaFile) ? require $siswaFile : [];
 require __DIR__ . '/includes/public-data.php';
 $kelas      = rpl_public_profile($kelas);
+$siswa      = rpl_public_siswa($siswa);
 
 require __DIR__ . '/includes/header.php';
 ?>

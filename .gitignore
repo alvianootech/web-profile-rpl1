@@ -9,5 +9,9 @@ Thumbs.db
 .env
 *.key
 
-# File
-INI-CONTOH-READ-ONLY/
+# Data runtime dan unggahan pengguna
+/assets/uploads/*
+!/assets/uploads/.gitkeep
+
+# Dump database yang dapat berisi data pribadi atau kredensial
+/database/*-v*.sql
