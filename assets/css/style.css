@@ -1504,12 +1504,6 @@ h3 {
     animation: none;
 }
 
-.modal-siswa:not(.modal-visible) .modal-siswa__dialog {
-    animation: none;
-    opacity: 0;
-    transform: translateY(30px);
-}
-
 /* === ANIMASI LIGHTBOX === */
 @keyframes lightboxBackdropFadeIn {
     from {

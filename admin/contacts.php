@@ -23,8 +23,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $url = trim($_POST['url'] ?? '');
             $value = $url;
             $sort_order = (int) ($_POST['sort_order'] ?? 1);
+            $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+            $validUrl = in_array($scheme, ['http', 'https'], true)
+                ? (bool) filter_var($url, FILTER_VALIDATE_URL)
+                : ($scheme === 'mailto' && (bool) filter_var(substr($url, 7), FILTER_VALIDATE_EMAIL));
 
-            if ($label === '' || $url === '' || !in_array($platform, $platforms, true)) {
+            if ($label === '' || !$validUrl || !in_array($platform, $platforms, true)) {
                 $error = 'Platform, label, dan link wajib valid.';
             } else {
                 if ($action === 'add') {
