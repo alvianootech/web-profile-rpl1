@@ -1,5 +1,5 @@
 <?php
-$pageTitle  = 'Beranda — XII RPL 1';
+$pageTitle  = 'Beranda - XII RPL 1';
 $activePage = 'index';
 $kelasFile  = __DIR__ . '/data/kelas.php';
 $kelas      = is_file($kelasFile) ? require $kelasFile : [];

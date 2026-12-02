@@ -1,5 +1,5 @@
 <?php
-$pageTitle  = 'Tentang — XII RPL 1';
+$pageTitle  = 'Tentang - XII RPL 1';
 $activePage = 'tentang';
 $kelasFile  = __DIR__ . '/data/kelas.php';
 $siswaFile  = __DIR__ . '/data/siswa.php';

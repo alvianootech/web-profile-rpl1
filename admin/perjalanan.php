@@ -1,5 +1,5 @@
 <?php
-// admin/perjalanan.php — Kelola linimasa "Jejak kelas"
+// admin/perjalanan.php - Kelola linimasa "Jejak kelas"
 require __DIR__ . '/../includes/bootstrap.php';
 require_admin();
 require __DIR__ . '/partials/layout.php';

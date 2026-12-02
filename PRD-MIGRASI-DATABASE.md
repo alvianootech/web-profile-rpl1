@@ -1,4 +1,4 @@
-# PRD — Migrasi Web Profil Kelas XII RPL 1 dari Data Statis (Non-Database) ke Database SQL (MySQL)
+# PRD - Migrasi Web Profil Kelas XII RPL 1 dari Data Statis (Non-Database) ke Database SQL (MySQL)
 
 ## 1. Ringkasan
 Website profil kelas XII RPL 1 saat ini menyimpan konten di array PHP statis (`data/kelas.php`, `data/siswa.php`) dan admin panel sudah sebagian memakai MySQL. PRD ini merumuskan migrasi penuh dari sumber data statis ke database SQL, sehingga seluruh konten publik (beranda, tentang, anggota, galeri) dan admin panel terhubung ke satu sumber data tunggal (MySQL), dengan fallback statis opsional.
@@ -90,6 +90,6 @@ CREATE TABLE galeri (id, kategori, judul, foto, sort_order);
 - Total: ~3.5 hari
 
 ## 12. Lampiran
-- `includes/bootstrap.php` — auto-create & seed.
-- `includes/public-data.php` — loader publik.
-- `data/kelas.php`, `data/siswa.php` — sumber seed.
+- `includes/bootstrap.php` - auto-create & seed.
+- `includes/public-data.php` - loader publik.
+- `data/kelas.php`, `data/siswa.php` - sumber seed.

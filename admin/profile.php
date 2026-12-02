@@ -1,5 +1,5 @@
 <?php
-// admin/profile.php — Profil kelas: identitas, beranda, wali kelas, statistik
+// admin/profile.php - Profil kelas: identitas, beranda, wali kelas, statistik
 require __DIR__ . '/../includes/bootstrap.php';
 require_admin();
 require __DIR__ . '/partials/layout.php';
