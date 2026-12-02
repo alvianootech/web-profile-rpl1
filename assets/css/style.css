@@ -511,27 +511,6 @@ h3 {
     background: rgba(37, 99, 235, 0.1);
 }
 
-.member-card__photo--empty {
-    display: grid;
-    place-items: center;
-    background: linear-gradient(135deg, rgba(37, 99, 235, 0.12), rgba(245, 158, 11, 0.10));
-}
-
-.member-card__avatar {
-    display: grid;
-    place-items: center;
-    width: 72px;
-    height: 72px;
-    border-radius: 50%;
-    border: 1.5px solid rgba(37, 99, 235, 0.35);
-    background: var(--surface);
-    color: var(--blue-ink);
-    font-size: 24px;
-    font-weight: 800;
-    letter-spacing: 0.02em;
-    box-shadow: var(--shadow-sm);
-}
-
 .member-card__photo img {
     display: block;
     width: 100%;
@@ -550,8 +529,8 @@ h3 {
     bottom: 10px;
     padding: 4px 8px;
     border-radius: 999px;
-    background: rgba(16, 35, 58, 0.78);
-    color: #FFFFFF;
+    background: rgba(0, 0, 0, 0.55);
+    color: var(--text);
     font-size: 12px;
     font-weight: 700;
 }

@@ -3,7 +3,7 @@ $pageTitle  = 'Beranda — XII RPL 1';
 $activePage = 'index';
 $kelasFile  = __DIR__ . '/data/kelas.php';
 $kelas      = is_file($kelasFile) ? require $kelasFile : [];
-require_once __DIR__ . '/includes/public-data.php';
+require __DIR__ . '/includes/public-data.php';
 $kelas      = rpl_public_profile($kelas);
 
 require __DIR__ . '/includes/header.php';
