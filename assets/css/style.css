@@ -1142,7 +1142,7 @@ h3 {
     align-self: start;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 2px;
 }
 
 .footer-socials {

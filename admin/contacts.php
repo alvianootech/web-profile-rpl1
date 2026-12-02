@@ -1,5 +1,5 @@
 <?php
-// admin/contacts.php — CRUD Contacts
+// admin/contacts.php - CRUD Contacts
 require __DIR__ . '/../includes/bootstrap.php';
 
 if (!isset($_SESSION['admin_id'])) {

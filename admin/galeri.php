@@ -1,5 +1,5 @@
 <?php
-// admin/galeri.php — Kelola foto galeri kegiatan
+// admin/galeri.php - Kelola foto galeri kegiatan
 require __DIR__ . '/../includes/bootstrap.php';
 require_admin();
 require __DIR__ . '/partials/layout.php';

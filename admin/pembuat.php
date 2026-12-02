@@ -1,5 +1,5 @@
 <?php
-// admin/pembuat.php — CRUD Pembuat
+// admin/pembuat.php - CRUD Pembuat
 require __DIR__ . '/../includes/bootstrap.php';
 require_admin();
 require __DIR__ . '/partials/layout.php';

@@ -1,5 +1,5 @@
 <?php
-// admin/index.php — Dashboard
+// admin/index.php - Dashboard
 require __DIR__ . '/../includes/bootstrap.php';
 require_admin();
 require __DIR__ . '/partials/layout.php';

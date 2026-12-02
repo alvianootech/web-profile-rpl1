@@ -1,5 +1,5 @@
 <?php
-// admin/partials/sidebar.php — Sidebar navigasi admin (disertakan di setiap halaman admin)
+// admin/partials/sidebar.php - Sidebar navigasi admin (disertakan di setiap halaman admin)
 $current = basename($_SERVER['PHP_SELF']);
 
 $icons = [
