@@ -1296,17 +1296,50 @@ h3 {
     .nav-toggle {
         display: inline-flex;
         flex-direction: column;
+        align-items: center;
+        justify-content: center;
         gap: 4px;
+        min-width: 44px;
+        min-height: 44px;
         padding: 8px;
         border: 1px solid var(--line);
         border-radius: 8px;
         background: none;
+        cursor: pointer;
+        transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .nav-toggle:hover {
+        background: rgba(16, 35, 58, 0.06);
+        border-color: rgba(37, 99, 235, 0.5);
+    }
+
+    .nav-toggle:focus-visible {
+        outline: 2px solid var(--blue);
+        outline-offset: 2px;
     }
 
     .nav-toggle span {
         width: 20px;
         height: 2px;
         background: var(--text);
+        border-radius: 2px;
+        transform-origin: center;
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                    opacity 0.2s ease;
+    }
+
+    .nav-toggle[aria-expanded="true"] span:nth-child(1) {
+        transform: translateY(6px) rotate(45deg);
+    }
+
+    .nav-toggle[aria-expanded="true"] span:nth-child(2) {
+        opacity: 0;
+        transform: scaleX(0);
+    }
+
+    .nav-toggle[aria-expanded="true"] span:nth-child(3) {
+        transform: translateY(-6px) rotate(-45deg);
     }
 
     .nav-menu {
