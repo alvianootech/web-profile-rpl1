@@ -42,8 +42,9 @@ document.addEventListener('DOMContentLoaded', function () {
             gsap.from(el, {
                 opacity: 0,
                 y: 12,
-                duration: 0.35,
-                ease: 'power1.out',
+                duration: 0.9,
+                ease: 'power3.out',
+                force3D: true,
                 scrollTrigger: {
                     trigger: el,
                     start: 'top 90%',
@@ -61,9 +62,10 @@ document.addEventListener('DOMContentLoaded', function () {
             gsap.from(statGrid.children, {
                 opacity: 0,
                 y: 8,
-                duration: 0.3,
-                stagger: 0.08,
-                ease: 'power1.out',
+                duration: 0.8,
+                stagger: 0.15,
+                ease: 'power3.out',
+                force3D: true,
                 scrollTrigger: {
                     trigger: statGrid,
                     start: 'top 85%',
@@ -78,9 +80,10 @@ document.addEventListener('DOMContentLoaded', function () {
             gsap.from(galleryGrid.children, {
                 opacity: 0,
                 y: 8,
-                duration: 0.3,
-                stagger: 0.08,
-                ease: 'power1.out',
+                duration: 0.8,
+                stagger: 0.15,
+                ease: 'power3.out',
+                force3D: true,
                 scrollTrigger: {
                     trigger: galleryGrid,
                     start: 'top 85%',
@@ -100,8 +103,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 const obj = { value: 0 };
                 gsap.to(obj, {
                     value: finalValue,
-                    duration: 0.6,
-                    ease: 'power2.out',
+                    duration: 1.2,
+                    ease: 'power3.out',
                     scrollTrigger: {
                         trigger: el.closest('.stat-card'),
                         start: 'top 85%',
@@ -132,9 +135,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 if (!prefersReducedMotion) {
                     if (match && card.hidden) {
-                        gsap.to(card, { opacity: 1, duration: 0.2, ease: 'power1.out' });
+                        gsap.to(card, { opacity: 1, duration: 0.4, ease: 'power2.out', force3D: true });
                     } else if (!match && !card.hidden) {
-                        gsap.to(card, { opacity: 0, duration: 0.15, ease: 'power1.in' });
+                        gsap.to(card, { opacity: 0, duration: 0.3, ease: 'power2.in', force3D: true });
                     }
                 }
 
@@ -159,13 +162,26 @@ document.addEventListener('DOMContentLoaded', function () {
         const image = lightbox.querySelector('.lightbox__image');
         const caption = lightbox.querySelector('.lightbox__caption');
         const closeButton = lightbox.querySelector('.lightbox__close');
+        let activeGalleryCard = null;
+        let galleryScrollX = 0;
+        let galleryScrollY = 0;
+
+        function restoreGalleryPosition() {
+            if (activeGalleryCard) {
+                activeGalleryCard.focus({ preventScroll: true });
+                activeGalleryCard = null;
+            }
+            window.scrollTo(galleryScrollX, galleryScrollY);
+        }
 
         function closeLightbox() {
+            lightbox.classList.remove('lightbox-visible');
             if (typeof lightbox.close === 'function') {
                 lightbox.close();
             } else {
                 lightbox.removeAttribute('open');
             }
+            restoreGalleryPosition();
         }
 
         document.querySelectorAll('.gallery-card').forEach(function (card) {
@@ -173,15 +189,21 @@ document.addEventListener('DOMContentLoaded', function () {
                 const src = card.dataset.src || '';
                 const text = card.dataset.caption || '';
 
+                activeGalleryCard = card;
+                galleryScrollX = window.scrollX;
+                galleryScrollY = window.scrollY;
+
                 image.src = src;
                 image.alt = text;
                 caption.textContent = text;
+                lightbox.classList.add('lightbox-visible');
 
                 if (typeof lightbox.showModal === 'function') {
                     lightbox.showModal();
                 } else {
                     lightbox.setAttribute('open', '');
                 }
+                window.scrollTo(galleryScrollX, galleryScrollY);
             });
         });
 
@@ -191,6 +213,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
         lightbox.addEventListener('click', function (event) {
             if (event.target === lightbox) closeLightbox();
+        });
+
+        lightbox.addEventListener('close', function () {
+            lightbox.classList.remove('lightbox-visible');
+            restoreGalleryPosition();
         });
     }
     // If lightbox doesn't exist on this page, that's okay - no error
@@ -285,8 +312,9 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!prefersReducedMotion) {
                 gsap.to(modalSiswa, {
                     opacity: 0,
-                    duration: 0.2,
-                    ease: 'power1.in',
+                    duration: 0.3,
+                    ease: 'power2.in',
+                    force3D: true,
                     onComplete: function() {
                         if (typeof modalSiswa.close === 'function') {
                             modalSiswa.close();

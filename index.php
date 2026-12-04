@@ -41,21 +41,21 @@ require __DIR__ . '/includes/header.php';
     </div>
 
     <div class="stats-grid">
-        <article class="stat-card">
+        <a class="stat-card" href="anggota.php">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>
             <strong><?= (int) $kelas['statistik']['siswa'] ?></strong>
             <span>Siswa</span>
-        </article>
-        <article class="stat-card">
+        </a>
+        <a class="stat-card" href="tentang.php">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
             <strong><?= (int) $kelas['statistik']['guru'] ?></strong>
             <span>Wali Kelas</span>
-        </article>
-        <article class="stat-card">
+        </a>
+        <a class="stat-card" href="galeri.php">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>
             <strong><?= (int) $kelas['statistik']['kegiatan'] ?></strong>
             <span>Kegiatan</span>
-        </article>
+        </a>
     </div>
 </section>
 
