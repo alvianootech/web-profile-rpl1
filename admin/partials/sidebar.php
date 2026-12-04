@@ -77,7 +77,7 @@ $sections = [
       ?>
       <span>Admin Panel</span>
     </div>
-    <a href="logout.php" class="btn btn-ghost btn-sm btn-full">Logout</a>
+    <a href="logout.php" class="btn btn-ghost btn-sm btn-full" onclick="return showLogoutModal(event)">Logout</a>
   </div>
 
 </aside>
