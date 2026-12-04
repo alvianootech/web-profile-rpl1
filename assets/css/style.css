@@ -90,6 +90,8 @@ ul {
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     transition: background 0.3s ease, border-color 0.3s ease;
+    will-change: transform;
+    transform: translateZ(0);
 }
 
 .nav {
@@ -241,7 +243,7 @@ main {
 }
 
 .btn:hover {
-    transform: translateY(-2px);
+    transform: translate3d(0, -2px, 0);
 }
 
 .btn--primary {
@@ -419,6 +421,8 @@ h3 {
 
 .section {
     margin-top: 48px;
+    will-change: transform, opacity;
+    transform: translateZ(0);
 }
 
 .section > h2 {
@@ -492,6 +496,9 @@ h3 {
     background: var(--surface);
     cursor: pointer;
     transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    will-change: transform, opacity;
+    transform: translateZ(0);
+    contain: layout paint;
 }
 
 .member-card:focus-visible {
@@ -500,7 +507,7 @@ h3 {
 }
 
 .member-card:hover {
-    transform: translateY(-3px);
+    transform: translate3d(0, -3px, 0);
     border-color: rgba(37, 99, 235, 0.4);
 }
 
@@ -517,10 +524,11 @@ h3 {
     height: 100%;
     object-fit: cover;
     transition: transform 0.3s ease;
+    will-change: transform;
 }
 
 .member-card:hover .member-card__photo img {
-    transform: scale(1.03);
+    transform: scale3d(1.03, 1.03, 1);
 }
 
 .member-card__initials {
@@ -827,10 +835,13 @@ h3 {
     border-radius: 18px;
     background: var(--surface);
     transition: transform 0.2s, border-color 0.2s;
+    will-change: transform, opacity;
+    transform: translateZ(0);
+    contain: layout paint;
 }
 
 .stat-card:hover {
-    transform: translateY(-4px);
+    transform: translate3d(0, -4px, 0);
     border-color: rgba(37, 99, 235, 0.5);
 }
 
@@ -861,6 +872,9 @@ h3 {
     border: 1px solid var(--line);
     border-radius: 16px;
     background: var(--surface);
+    will-change: transform, opacity;
+    transform: translateZ(0);
+    contain: layout paint;
 }
 
 .feature-card img {
@@ -1051,11 +1065,14 @@ h3 {
     text-align: left;
     cursor: pointer;
     transition: transform 0.2s, border-color 0.2s;
+    will-change: transform, opacity;
+    transform: translateZ(0);
+    contain: layout paint;
 }
 
 .gallery-card:hover,
 .gallery-card:focus-visible {
-    transform: translateY(-3px);
+    transform: translate3d(0, -3px, 0);
     border-color: rgba(37, 99, 235, 0.6);
 }
 

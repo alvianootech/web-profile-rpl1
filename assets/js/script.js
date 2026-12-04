@@ -42,8 +42,9 @@ document.addEventListener('DOMContentLoaded', function () {
             gsap.from(el, {
                 opacity: 0,
                 y: 12,
-                duration: 0.35,
-                ease: 'power1.out',
+                duration: 0.9,
+                ease: 'power3.out',
+                force3D: true,
                 scrollTrigger: {
                     trigger: el,
                     start: 'top 90%',
@@ -61,9 +62,10 @@ document.addEventListener('DOMContentLoaded', function () {
             gsap.from(statGrid.children, {
                 opacity: 0,
                 y: 8,
-                duration: 0.3,
-                stagger: 0.08,
-                ease: 'power1.out',
+                duration: 0.8,
+                stagger: 0.15,
+                ease: 'power3.out',
+                force3D: true,
                 scrollTrigger: {
                     trigger: statGrid,
                     start: 'top 85%',
@@ -78,9 +80,10 @@ document.addEventListener('DOMContentLoaded', function () {
             gsap.from(galleryGrid.children, {
                 opacity: 0,
                 y: 8,
-                duration: 0.3,
-                stagger: 0.08,
-                ease: 'power1.out',
+                duration: 0.8,
+                stagger: 0.15,
+                ease: 'power3.out',
+                force3D: true,
                 scrollTrigger: {
                     trigger: galleryGrid,
                     start: 'top 85%',
@@ -100,8 +103,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 const obj = { value: 0 };
                 gsap.to(obj, {
                     value: finalValue,
-                    duration: 0.6,
-                    ease: 'power2.out',
+                    duration: 1.2,
+                    ease: 'power3.out',
                     scrollTrigger: {
                         trigger: el.closest('.stat-card'),
                         start: 'top 85%',
@@ -132,9 +135,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 if (!prefersReducedMotion) {
                     if (match && card.hidden) {
-                        gsap.to(card, { opacity: 1, duration: 0.2, ease: 'power1.out' });
+                        gsap.to(card, { opacity: 1, duration: 0.4, ease: 'power2.out', force3D: true });
                     } else if (!match && !card.hidden) {
-                        gsap.to(card, { opacity: 0, duration: 0.15, ease: 'power1.in' });
+                        gsap.to(card, { opacity: 0, duration: 0.3, ease: 'power2.in', force3D: true });
                     }
                 }
 
@@ -309,8 +312,9 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!prefersReducedMotion) {
                 gsap.to(modalSiswa, {
                     opacity: 0,
-                    duration: 0.2,
-                    ease: 'power1.in',
+                    duration: 0.3,
+                    ease: 'power2.in',
+                    force3D: true,
                     onComplete: function() {
                         if (typeof modalSiswa.close === 'function') {
                             modalSiswa.close();
