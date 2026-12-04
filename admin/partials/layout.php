@@ -29,7 +29,7 @@ function admin_head(string $title, ?string $error = null): void
       </div>
       <div class="topbar-actions">
         <a href="../index.php" class="btn btn-ghost btn-sm" target="_blank" rel="noopener">Lihat Website ↗</a>
-        <a href="logout.php" class="btn btn-ghost btn-sm">Logout</a>
+        <a href="logout.php" class="btn btn-ghost btn-sm" onclick="return showLogoutModal(event)">Logout</a>
       </div>
     </div>
 
@@ -54,7 +54,50 @@ function admin_foot(): void
 function toggleSidebar() {
   document.querySelector('.sidebar').classList.toggle('open');
 }
+
+function showLogoutModal(e) {
+  e.preventDefault();
+  document.getElementById('logoutModal').classList.add('active');
+  return false;
+}
+
+function hideLogoutModal() {
+  document.getElementById('logoutModal').classList.remove('active');
+}
+
+function confirmLogout() {
+  window.location.href = 'logout.php';
+}
+
+// Close modal on ESC key
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    hideLogoutModal();
+  }
+});
+
+// Close modal when clicking outside
+document.getElementById('logoutModal')?.addEventListener('click', function(e) {
+  if (e.target === this) {
+    hideLogoutModal();
+  }
+});
 </script>
+
+<div id="logoutModal" class="modal-overlay">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Keluar Panel Admin</h2>
+    </div>
+    <div class="modal-body">
+      <p>Yakin ingin keluar sebagai admin?</p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-ghost" onclick="hideLogoutModal()">Batal</button>
+      <button type="button" class="btn btn-primary" onclick="confirmLogout()">Keluar</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
 <?php
