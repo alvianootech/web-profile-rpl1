@@ -9,9 +9,9 @@ Thumbs.db
 .env
 *.key
 
-# Data runtime dan unggahan pengguna
-/assets/uploads/*
-!/assets/uploads/.gitkeep
+# Data runtime dan unggahan pengguna - dibuka untuk kolaborasi tim
+# /assets/uploads/*
+# !/assets/uploads/.gitkeep
 
-# Dump database yang dapat berisi data pribadi atau kredensial
-/database/*-v*.sql
+# Dump database - dibuka untuk kolaborasi tim
+# /database/*-v*.sql
