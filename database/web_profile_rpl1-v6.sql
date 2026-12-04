@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Dec 02, 2026 at 08:56 AM
+-- Generation Time: Dec 04, 2026 at 03:02 PM
 -- Server version: 8.0.30
 -- PHP Version: 8.3.36
 
@@ -26,37 +26,35 @@ SET time_zone = "+00:00";
 --
 -- Table structure for table `admins`
 --
-
 DROP TABLE IF EXISTS `admins`;
 CREATE TABLE `admins` (
   `id` int UNSIGNED NOT NULL,
-  `username` varchar(100) NOT NULL,
-  `password_hash` varchar(255) NOT NULL,
+  `username` varchar(100) COLLATE utf8mb4_general_ci NOT NULL,
+  `password_hash` varchar(255) COLLATE utf8mb4_general_ci NOT NULL,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `admins`
 --
 
 INSERT INTO `admins` (`id`, `username`, `password_hash`, `created_at`) VALUES
-(1, 'admin', '$2y$10$a3/pLC5rkLd2vySSLhQCe.RW0WOIfptnJk5e6e7Pq2XyPNB1OURnG', '2026-12-01 07:26:46');
+(1, 'admin', '$2y$10$a3/pLC5rkLd2vySSLhQCe.RW0WOIfptnJk5e6e7Pq2XyPNB1OURnG', '2026-12-01 15:26:46');
 
 -- --------------------------------------------------------
 
 --
 -- Table structure for table `contacts`
 --
-
 DROP TABLE IF EXISTS `contacts`;
 CREATE TABLE `contacts` (
   `id` int UNSIGNED NOT NULL,
-  `platform` varchar(50) NOT NULL,
-  `label` varchar(100) NOT NULL,
-  `value` varchar(255) NOT NULL,
-  `url` varchar(255) DEFAULT NULL,
+  `platform` varchar(50) COLLATE utf8mb4_general_ci NOT NULL,
+  `label` varchar(100) COLLATE utf8mb4_general_ci NOT NULL,
+  `value` varchar(255) COLLATE utf8mb4_general_ci NOT NULL,
+  `url` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL,
   `sort_order` int NOT NULL DEFAULT '1'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `contacts`
@@ -71,15 +69,14 @@ INSERT INTO `contacts` (`id`, `platform`, `label`, `value`, `url`, `sort_order`)
 --
 -- Table structure for table `galeri`
 --
-
 DROP TABLE IF EXISTS `galeri`;
 CREATE TABLE `galeri` (
   `id` int UNSIGNED NOT NULL,
-  `kategori` varchar(80) NOT NULL,
-  `judul` varchar(150) NOT NULL,
-  `foto` varchar(255) NOT NULL,
+  `kategori` varchar(80) COLLATE utf8mb4_general_ci NOT NULL,
+  `judul` varchar(150) COLLATE utf8mb4_general_ci NOT NULL,
+  `foto` varchar(255) COLLATE utf8mb4_general_ci NOT NULL,
   `sort_order` int NOT NULL DEFAULT '1'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `galeri`
@@ -98,15 +95,14 @@ INSERT INTO `galeri` (`id`, `kategori`, `judul`, `foto`, `sort_order`) VALUES
 --
 -- Table structure for table `pembuat`
 --
-
 DROP TABLE IF EXISTS `pembuat`;
 CREATE TABLE `pembuat` (
   `id` int UNSIGNED NOT NULL,
-  `nama` varchar(150) NOT NULL,
-  `peran` varchar(100) DEFAULT NULL,
-  `foto` varchar(255) DEFAULT NULL,
+  `nama` varchar(150) COLLATE utf8mb4_general_ci NOT NULL,
+  `peran` varchar(100) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `foto` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL,
   `sort_order` int NOT NULL DEFAULT '1'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `pembuat`
@@ -123,14 +119,13 @@ INSERT INTO `pembuat` (`id`, `nama`, `peran`, `foto`, `sort_order`) VALUES
 --
 -- Table structure for table `pengurus`
 --
-
 DROP TABLE IF EXISTS `pengurus`;
 CREATE TABLE `pengurus` (
   `id` int UNSIGNED NOT NULL,
-  `nama` varchar(150) NOT NULL,
-  `jabatan` varchar(80) NOT NULL,
+  `nama` varchar(150) COLLATE utf8mb4_general_ci NOT NULL,
+  `jabatan` varchar(80) COLLATE utf8mb4_general_ci NOT NULL,
   `sort_order` int NOT NULL DEFAULT '1'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `pengurus`
@@ -147,15 +142,14 @@ INSERT INTO `pengurus` (`id`, `nama`, `jabatan`, `sort_order`) VALUES
 --
 -- Table structure for table `perjalanan`
 --
-
 DROP TABLE IF EXISTS `perjalanan`;
 CREATE TABLE `perjalanan` (
   `id` int UNSIGNED NOT NULL,
-  `tahun` varchar(20) NOT NULL,
-  `judul` varchar(150) NOT NULL,
-  `deskripsi` text,
+  `tahun` varchar(20) COLLATE utf8mb4_general_ci NOT NULL,
+  `judul` varchar(150) COLLATE utf8mb4_general_ci NOT NULL,
+  `deskripsi` text COLLATE utf8mb4_general_ci,
   `sort_order` int NOT NULL DEFAULT '1'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `perjalanan`
@@ -171,57 +165,54 @@ INSERT INTO `perjalanan` (`id`, `tahun`, `judul`, `deskripsi`, `sort_order`) VAL
 --
 -- Table structure for table `profile`
 --
-
 DROP TABLE IF EXISTS `profile`;
 CREATE TABLE `profile` (
   `id` tinyint UNSIGNED NOT NULL,
-  `full_name` varchar(150) NOT NULL,
-  `display_name` varchar(150) NOT NULL,
-  `role` varchar(150) DEFAULT NULL,
-  `tagline` varchar(255) DEFAULT NULL,
-  `hero_desc` text,
-  `about` text,
-  `photo` varchar(255) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+  `full_name` varchar(150) COLLATE utf8mb4_general_ci NOT NULL,
+  `display_name` varchar(150) COLLATE utf8mb4_general_ci NOT NULL,
+  `role` varchar(150) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `tagline` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `hero_desc` text COLLATE utf8mb4_general_ci,
+  `about` text COLLATE utf8mb4_general_ci,
+  `photo` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `profile`
 --
 
 INSERT INTO `profile` (`id`, `full_name`, `display_name`, `role`, `tagline`, `hero_desc`, `about`, `photo`) VALUES
-(1, 'XII RPL 1 SMK Negeri 1 Pacitan', 'XII RPL 1', 'Rekayasa Perangkat Lunak', 'Belajar, berkarya, dan tumbuh bersama.', 'Halo, kami XII RPL 1 dari SMK Negeri 1 Pacitan. Mampir sebentar, kenalan sama kami, dan lihat kegiatan kelas di sini.', '26 siswa angkatan 2024 di SMK Negeri 1 Pacitan, dengan satu wali kelas dan empat pengurus.', 'assets/uploads/img_39b9681367166240.jpg');
+(1, 'XII RPL 1 SMK Negeri 1 Pacitan', 'XII RPL 1', 'Rekayasa Perangkat Lunak', 'Belajar, berkarya, dan tumbuh bersama.', 'Halo, kami XII RPL 1 dari SMK Negeri 1 Pacitan. Mampir sebentar, kenalan sama kami, dan lihat kegiatan kelas di sini.', '26 siswa angkatan 2024 di SMK Negeri 1 Pacitan, dengan satu wali kelas dan empat pengurus.', 'assets/uploads/img_d69e690bf0ccfa5b.jpg');
 
 -- --------------------------------------------------------
 
 --
 -- Table structure for table `projects`
 --
-
 DROP TABLE IF EXISTS `projects`;
 CREATE TABLE `projects` (
   `id` int UNSIGNED NOT NULL,
-  `title` varchar(150) NOT NULL,
-  `description` text,
-  `tech` varchar(255) DEFAULT NULL,
-  `demo_url` varchar(255) DEFAULT NULL,
-  `repo_url` varchar(255) DEFAULT NULL,
-  `thumbnail` varchar(255) DEFAULT NULL,
-  `status` varchar(20) NOT NULL DEFAULT 'draft',
+  `title` varchar(150) COLLATE utf8mb4_general_ci NOT NULL,
+  `description` text COLLATE utf8mb4_general_ci,
+  `tech` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `demo_url` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `repo_url` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `thumbnail` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `status` varchar(20) COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'draft',
   `featured` tinyint(1) NOT NULL DEFAULT '0',
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
 
 --
 -- Table structure for table `settings`
 --
-
 DROP TABLE IF EXISTS `settings`;
 CREATE TABLE `settings` (
-  `k` varchar(60) NOT NULL,
-  `v` text
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+  `k` varchar(60) COLLATE utf8mb4_general_ci NOT NULL,
+  `v` text COLLATE utf8mb4_general_ci
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `settings`
@@ -243,57 +234,55 @@ INSERT INTO `settings` (`k`, `v`) VALUES
 --
 -- Table structure for table `siswa`
 --
-
 DROP TABLE IF EXISTS `siswa`;
 CREATE TABLE `siswa` (
   `id` int UNSIGNED NOT NULL,
-  `nama` varchar(150) NOT NULL,
-  `jabatan` varchar(80) NOT NULL DEFAULT 'Anggota',
-  `deskripsi_singkat` varchar(255) DEFAULT NULL,
-  `tentang_saya` text,
-  `foto` varchar(255) DEFAULT NULL,
-  `sosmed` json DEFAULT NULL,
+  `nama` varchar(150) COLLATE utf8mb4_general_ci NOT NULL,
+  `jabatan` varchar(80) COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'Anggota',
+  `deskripsi_singkat` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `tentang_saya` text COLLATE utf8mb4_general_ci,
+  `foto` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `sosmed` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin,
   `sort_order` int NOT NULL DEFAULT '1'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `siswa`
 --
 
 INSERT INTO `siswa` (`id`, `nama`, `jabatan`, `deskripsi_singkat`, `tentang_saya`, `foto`, `sosmed`, `sort_order`) VALUES
-(27, 'ADHE I GEDHE MADAREZA', 'Wakil Ketua', 'yyyy', NULL, '', NULL, 1),
-(28, 'AFKA FEBRYANSAH', 'Anggota', 'YYYY', NULL, '', NULL, 2),
-(29, 'ALVIANO IBNU IBRAHIM', 'Anggota', 'YYYY', '', 'assets/uploads/img_56d3f8050ab173b2.jpg', '{\"tiktok\": \"https://tiktok.com/@itsmebaimm_\", \"instagram\": \"https://instagram.com/baimxxz__\"}', 3),
-(30, 'ANGGRAENI LYLA NUREFFENDI', 'Bendahara 1', 'YYYY', NULL, '', NULL, 4),
-(31, 'ARTANTYO BASKORO AMALDI', 'Anggota', 'yyyy', NULL, '', NULL, 5),
-(32, 'BILQIS MAULANA AR RASYAD', 'Anggota', 'YYYY', NULL, '', NULL, 6),
-(33, 'BINTANG ARRUM  WULANDARI', 'Anggota', 'yyyy', NULL, '', NULL, 7),
-(34, 'DAFA FIANDRA SETIADI', 'Anggota', 'YYYY', NULL, '', NULL, 8),
-(35, 'DITO ERFANA', 'Anggota', 'yyyy', NULL, '', NULL, 9),
-(36, 'FAGUS RIDWAN', 'Anggota', '', NULL, '', NULL, 10),
-(37, 'FAIZAL RABBANI AHMAD', 'Anggota', '', NULL, '', NULL, 11),
-(38, 'GALUH KURNIAWAN', 'Anggota', 'yyyy', NULL, '', NULL, 12),
-(39, 'GUSYAM MULYANA', 'Anggota', 'YYYY', NULL, '', NULL, 13),
-(40, 'HIZAM AHMAD AL GHIFARI', 'Anggota', 'yyyy', '', 'assets/uploads/img_9639eaf348c5ee70.jpg', '{\"tiktok\": \"https://tiktok.com/@hizammm_\", \"instagram\": \"https://instagram.com/hizamahmad_\"}', 14),
-(41, 'INDRA SETYAWAN', 'Anggota', 'yyyy', NULL, '', NULL, 15),
-(42, 'INES ARDYNINGRUM', 'Sekretaris 1', 'yyyy', NULL, '', NULL, 16),
-(43, 'INTAN FEBYANA', 'Anggota', 'YYYY', NULL, '', NULL, 17),
-(44, 'KHAISAN RAIHAN SAPUTRA', 'Ketua Kelas', 'yyyy', NULL, '', NULL, 18),
-(45, 'KHANZA FEBRINA MULYA SAPUTRI', 'Anggota', 'YYYY', NULL, '', NULL, 19),
-(46, 'MAZDALENA RUSDIANSYAH', 'Anggota', 'YYYY', NULL, '', NULL, 20),
-(47, 'MUHAMMAD ASHARI', 'Anggota', 'YYYY', NULL, '', NULL, 21),
-(48, 'NANDRA GOLDIANSYAH PUTRA', 'Anggota', 'yyyy', NULL, '', NULL, 22),
-(49, 'NERIZA ILYAS NUR AMJAD', 'Anggota', 'yyyy', NULL, '', NULL, 23),
-(50, 'RADITYA PUTRA SETIAWAN', 'Anggota', 'YYYY', NULL, '', NULL, 24),
-(51, 'RESIKA DIAN PRANGIRA', 'Anggota', 'yyyy', NULL, '', NULL, 25),
-(52, 'RIZKY SUMARSONO', 'Anggota', 'yyy', '', 'assets/uploads/img_31bbb1cfd4a72151.jpg', '{\"tiktok\": \"https://tiktok.com/@slothrylok\", \"instagram\": \"https://instagram.com/rysolok\"}', 26);
+(27, 'ADHE I GEDHE MADAREZA', 'Wakil Ketua', 'Y', '', 'assets/uploads/img_7e3291e8cf031871.jpg', NULL, 1),
+(28, 'AFKA FEBRYANSAH', 'Anggota', 'Y', '', '', NULL, 2),
+(29, 'ALVIANO IBNU IBRAHIM', 'Anggota', 'YYYY', 'yyyy', 'assets/uploads/img_56d3f8050ab173b2.jpg', '{\"instagram\":\"https://www.instagram.com/baimxxz__\",\"tikTok\":\"https://www.tiktok.com/@itsmebaimm_\"}', 3),
+(30, 'ANGGRAENI LYLA NUREFFENDI', 'Bendahara 1', 'YYYY', 'yyyy', 'assets/uploads/img_cdff7bae72e31d9f.jpg', '{\"instagram\":\"https://www.instagram.com/anggraenilylaa__\",\"tikTok\":\"https://www.tiktok.com/@anggraenilylaa\"}', 4),
+(31, 'ARTANTYO BASKORO AMALDI', 'Anggota', 'yyyy', 'yyyy', 'assets/uploads/img_778f2b3c1d6e3f2c.jpg', '{\"instagram\":\"https://www.instagram.com/tiyyosaja\",\"tikTok\":\"https://www.tiktok.com/@yyoajaa\"}', 5),
+(32, 'BILQIS MAULANA AR RASYAD', 'Anggota', 'YYYY', 'yyyy', '', NULL, 6),
+(33, 'BINTANG ARRUM  WULANDARI', 'Anggota', 'yyyy', 'yyyy', 'assets/uploads/img_09424c5aecc9f239.jpg', '{\"instagram\":\"https://www.instagram.com/bintanggarrum_\",\"tikTok\":\"https://www.tiktok.com/@bintang.arrum\"}', 7),
+(34, 'DAFA FIANDRA SETIADI', 'Anggota', 'YYYY', 'yyyy', 'assets/uploads/img_600375f1754a8fe6.jpg', '{\"instagram\":\"https://www.instagram.com/fiandradafa\",\"tikTok\":\"https://www.tiktok.com/@fian_dafa\"}', 8),
+(35, 'DITO ERFANA', 'Anggota', 'yyyy', 'yyyy', 'assets/uploads/img_83fcf256236ca739.jpg', '{\"instagram\":\"https://www.instagram.com/ditoerff_\",\"tikTok\":\"https://www.tiktok.com/@erpannn_02\"}', 9),
+(36, 'FAGUS RIDWAN', 'Anggota', '', 'yyyy', 'assets/uploads/img_222be18935be35c0.jpg', '{\"instagram\":\"https://www.instagram.com/rfgusss\"}', 10),
+(37, 'FAIZAL RABBANI AHMAD', 'Anggota', 'Y', '', '', NULL, 11),
+(38, 'GALUH KURNIAWAN', 'Anggota', 'Y', '', '', NULL, 12),
+(39, 'GUSYAM MULYANA', 'Anggota', 'Y', '', 'assets/uploads/img_5db3c9dcc93dd1b3.jpg', NULL, 13),
+(40, 'HIZAM AHMAD AL GHIFARI', 'Anggota', 'yyyy', 'yyyy', 'assets/uploads/img_9639eaf348c5ee70.jpg', '{\"instagram\":\"https://instagram.com/hizamahmad_\",\"tiktok\":\"https://tiktok.com/@hizammm_\"}', 14),
+(41, 'INDRA SETYAWAN', 'Anggota', 'yyyy', '', 'assets/uploads/img_cfc371d881c0a36f.jpg', '{\"instagram\":\"https://www.instagram.com/ndraastywn_\",\"tikTok\":\"https://www.tiktok.com/@ndraastywn_\"}', 15),
+(42, 'INES ARDYNINGRUM', 'Sekretaris 1', 'yyyy', 'yyyy', 'assets/uploads/img_240fc8d2f8856956.jpg', '{\"instagram\":\"https://www.instagram.com/inessazzaa_\",\"tikTok\":\"https://www.tiktok.com/@rummm009\"}', 16),
+(43, 'INTAN FEBYANA', 'Anggota', 'Y', '', '', NULL, 17),
+(44, 'KHAISAN RAIHAN SAPUTRA', 'Ketua Kelas', 'Y', '', '', NULL, 18),
+(45, 'KHANZA FEBRINA MULYA SAPUTRI', 'Anggota', 'YYYY', 'yyyy', 'assets/uploads/img_7d5591d8dd2112d6.jpg', '{\"instagram\":\"https://www.instagram.com/khzafmys_\",\"tikTok\":\"https://www.tiktok.com/@kzfmss_\"}', 19),
+(46, 'MAZDALENA RUSDIANSYAH', 'Anggota', 'YYYY', 'yyyy', 'assets/uploads/img_8d58464fd49f7f65.jpg', '{\"instagram\":\"https://www.instagram.com/mazdaa110\",\"tikTok\":\"https://www.tiktok.com/@mzda_01\"}', 20),
+(47, 'MUHAMMAD ASHARI', 'Anggota', 'Y', '', '', NULL, 21),
+(48, 'NANDRA GOLDIANSYAH PUTRA', 'Anggota', 'yyyy', 'yyyy', 'assets/uploads/img_ce04a190357c5d9a.jpg', '{\"instagram\":\"https://www.instagram.com/gold_ians\",\"tikTok\":\"https://www.tiktok.com/@yutinih\"}', 22),
+(49, 'NERIZA ILYAS NUR AMJAD', 'Anggota', 'yyyy', 'yyyy', 'assets/uploads/img_0c0aeaff2f508cdf.jpg', '{\"instagram\":\"https://www.instagram.com/nrzilys\"}', 23),
+(50, 'RADITYA PUTRA SETIAWAN', 'Anggota', 'YYYY', 'yyyy', 'assets/uploads/img_0bbe82723722f4c6.jpg', '{\"instagram\":\"https://www.instagram.com/raditya_bs1\"}', 24),
+(51, 'RESIKA DIAN PRANGIRA', 'Anggota', 'yyyy', 'yyyy', 'assets/uploads/img_2535fbdef8e66e05.jpg', '{\"instagram\":\"https://www.instagram.com/_res1kapiwpiw\",\"tikTok\":\"https://www.tiktok.com/@resikaraten\"}', 25),
+(52, 'RIZKY SUMARSONO', 'Anggota', 'yyyy', 'yyyy', 'assets/uploads/img_31bbb1cfd4a72151.jpg', '{\"instagram\":\"https://instagram.com/rysolok\",\"tiktok\":\"https://tiktok.com/@slothrylok\"}', 26);
 
 -- --------------------------------------------------------
 
 --
 -- Table structure for table `skills`
 --
-
 DROP TABLE IF EXISTS `skills`;
 CREATE TABLE `skills` (
   `id` int UNSIGNED NOT NULL,
@@ -423,7 +412,7 @@ ALTER TABLE `projects`
 -- AUTO_INCREMENT for table `siswa`
 --
 ALTER TABLE `siswa`
-  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=54;
+  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=53;
 
 --
 -- AUTO_INCREMENT for table `skills`
