@@ -332,31 +332,37 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         }
 
-        // Attach click handlers to member cards
-        document.querySelectorAll('.member-card').forEach(function (card) {
-            function triggerCard() {
-                const dataRaw = card.getAttribute('data-detail');
-                if (dataRaw) {
-                    try {
-                        // Decode HTML entities
-                        const textarea = document.createElement('textarea');
-                        textarea.innerHTML = dataRaw;
-                        const decoded = textarea.value;
-                        
-                        const data = JSON.parse(decoded);
-                        openModalSiswa(data);
-                    } catch (e) {
-                        console.error('Gagal parsing data detail:', e, 'Raw:', dataRaw);
-                    }
+        // Attach click handlers to member cards and footer creator buttons
+        function triggerDetail(element) {
+            const dataRaw = element.getAttribute('data-detail');
+            if (dataRaw) {
+                try {
+                    // Decode HTML entities
+                    const textarea = document.createElement('textarea');
+                    textarea.innerHTML = dataRaw;
+                    const decoded = textarea.value;
+
+                    const data = JSON.parse(decoded);
+                    openModalSiswa(data);
+                } catch (e) {
+                    console.error('Gagal parsing data detail:', e, 'Raw:', dataRaw);
                 }
             }
+        }
 
-            card.addEventListener('click', triggerCard);
+        document.querySelectorAll('.member-card, .creator[data-detail]').forEach(function (card) {
+            card.addEventListener('click', function () {
+                triggerDetail(card);
+            });
+        });
 
+        // Kartu anggota memakai role="button", jadi keyboard perlu penanganan manual.
+        // .creator adalah <button> native sehingga Enter/Space sudah ditangani browser.
+        document.querySelectorAll('.member-card').forEach(function (card) {
             card.addEventListener('keydown', function (e) {
                 if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    triggerCard();
+                    triggerDetail(card);
                 }
             });
         });

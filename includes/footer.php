@@ -123,29 +123,82 @@ $footerLinks = [
                     $dataSiswa = function_exists('rpl_find_siswa') ? rpl_find_siswa($orang['nama'] ?? '', $siswa) : null;
                     $nama      = $dataSiswa['nama'] ?? ($orang['nama'] ?? 'Nama Pembuat');
                     $foto      = $dataSiswa['foto'] ?? ($orang['foto'] ?? '');
-                    $peran     = $orang['peran'] ?? 'Peran';
+                    $fotoValid = !empty($foto) && file_exists(__DIR__ . '/../' . $foto);
+                    $peran     = $orang['peran'] ?? ($dataSiswa['jabatan'] ?? 'Peran');
                     $avatar    = function_exists('rpl_initials') ? rpl_initials($nama) : substr($nama, 0, 2);
+                    $detail    = [
+                        'nama'         => $nama,
+                        'jabatan'      => $dataSiswa['jabatan'] ?? $peran,
+                        'tentang_saya' => $dataSiswa['tentang_saya'] ?? ($dataSiswa['deskripsi_singkat'] ?? ''),
+                        'foto'         => $fotoValid ? $foto : '',
+                        'initials'     => $avatar,
+                        'sosmed'       => $dataSiswa['sosmed'] ?? [],
+                    ];
                     ?>
-                    <div class="creator">
-                        <?php if (!empty($foto) && file_exists(__DIR__ . '/../' . $foto)): ?>
+                    <button type="button" class="creator"
+                            aria-haspopup="dialog"
+                            aria-label="Lihat profil <?= htmlspecialchars($nama, ENT_QUOTES, 'UTF-8') ?>"
+                            data-detail="<?= htmlspecialchars(json_encode($detail, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP), ENT_QUOTES, 'UTF-8') ?>">
+                        <?php if ($fotoValid): ?>
                             <img class="creator-avatar creator-avatar--photo"
                                  src="<?= htmlspecialchars($foto, ENT_QUOTES, 'UTF-8') ?>"
                                  alt="Foto <?= htmlspecialchars($nama, ENT_QUOTES, 'UTF-8') ?>">
                         <?php else: ?>
-                            <div class="creator-avatar" aria-hidden="true">
+                            <span class="creator-avatar" aria-hidden="true">
                                 <?= htmlspecialchars($avatar, ENT_QUOTES, 'UTF-8') ?>
-                            </div>
+                            </span>
                         <?php endif; ?>
-                        <div>
-                            <p class="creator-name"><?= htmlspecialchars($nama, ENT_QUOTES, 'UTF-8') ?></p>
-                            <p class="creator-role"><?= htmlspecialchars($peran, ENT_QUOTES, 'UTF-8') ?></p>
-                        </div>
-                    </div>
+                        <span class="creator__text">
+                            <span class="creator-name"><?= htmlspecialchars($nama, ENT_QUOTES, 'UTF-8') ?></span>
+                            <span class="creator-role"><?= htmlspecialchars($peran, ENT_QUOTES, 'UTF-8') ?></span>
+                        </span>
+                    </button>
                 <?php endforeach; ?>
             </div>
         </div>
     </div>
 </footer>
+
+<!-- Modal Dialog Detail Siswa (dipakai di semua halaman, dipicu dari kartu anggota maupun pembuat) -->
+<dialog class="modal-siswa" id="modal-siswa" aria-labelledby="modal-siswa-nama">
+    <div class="modal-siswa__backdrop-close" aria-hidden="true"></div>
+    <div class="modal-siswa__dialog">
+        <button type="button" class="modal-siswa__close" id="modal-siswa-close" aria-label="Tutup detail siswa">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+        </button>
+
+        <div class="modal-siswa__content">
+            <!-- Sisi Kiri: Foto & Medsos -->
+            <div class="modal-siswa__side">
+                <div class="modal-siswa__photo-wrap">
+                    <img id="modal-siswa-foto" src="" alt="" class="modal-siswa__photo">
+                    <span id="modal-siswa-initials" class="modal-siswa__initials" aria-hidden="true"></span>
+                </div>
+                <div class="modal-siswa__socials-section">
+                    <h3 class="modal-siswa__socials-title">Media Sosial</h3>
+                    <div class="modal-siswa__socials" id="modal-siswa-sosmed">
+                        <!-- Diisi via JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sisi Kanan: Nama, Jabatan & Tentang Saya -->
+            <div class="modal-siswa__main">
+                <div class="modal-siswa__header">
+                    <span class="modal-siswa__role" id="modal-siswa-jabatan"></span>
+                    <h2 class="modal-siswa__name" id="modal-siswa-nama"></h2>
+                </div>
+
+                <div class="modal-siswa__bio">
+                    <h3 class="modal-siswa__bio-title">Tentang Saya</h3>
+                    <p class="modal-siswa__bio-text" id="modal-siswa-tentang"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
