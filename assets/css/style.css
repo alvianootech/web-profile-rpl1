@@ -90,6 +90,8 @@ ul {
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     transition: background 0.3s ease, border-color 0.3s ease;
+    will-change: transform;
+    transform: translateZ(0);
 }
 
 .nav {
@@ -241,7 +243,7 @@ main {
 }
 
 .btn:hover {
-    transform: translateY(-2px);
+    transform: translate3d(0, -2px, 0);
 }
 
 .btn--primary {
@@ -419,6 +421,8 @@ h3 {
 
 .section {
     margin-top: 48px;
+    will-change: transform, opacity;
+    transform: translateZ(0);
 }
 
 .section > h2 {
@@ -492,6 +496,9 @@ h3 {
     background: var(--surface);
     cursor: pointer;
     transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    will-change: transform, opacity;
+    transform: translateZ(0);
+    contain: layout paint;
 }
 
 .member-card:focus-visible {
@@ -500,7 +507,7 @@ h3 {
 }
 
 .member-card:hover {
-    transform: translateY(-3px);
+    transform: translate3d(0, -3px, 0);
     border-color: rgba(37, 99, 235, 0.4);
 }
 
@@ -517,10 +524,11 @@ h3 {
     height: 100%;
     object-fit: cover;
     transition: transform 0.3s ease;
+    will-change: transform;
 }
 
 .member-card:hover .member-card__photo img {
-    transform: scale(1.03);
+    transform: scale3d(1.03, 1.03, 1);
 }
 
 .member-card__initials {
@@ -598,6 +606,7 @@ h3 {
     display: grid;
     place-items: center;
     overflow-y: auto;
+    opacity: 1;
 }
 
 .modal-siswa:not([open]) {
@@ -618,7 +627,7 @@ h3 {
     border-radius: 20px;
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
     overflow: hidden;
-    animation: modalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    /* Animation handled by GSAP */
 }
 
 @keyframes modalPop {
@@ -826,10 +835,13 @@ h3 {
     border-radius: 18px;
     background: var(--surface);
     transition: transform 0.2s, border-color 0.2s;
+    will-change: transform, opacity;
+    transform: translateZ(0);
+    contain: layout paint;
 }
 
 .stat-card:hover {
-    transform: translateY(-4px);
+    transform: translate3d(0, -4px, 0);
     border-color: rgba(37, 99, 235, 0.5);
 }
 
@@ -860,6 +872,9 @@ h3 {
     border: 1px solid var(--line);
     border-radius: 16px;
     background: var(--surface);
+    will-change: transform, opacity;
+    transform: translateZ(0);
+    contain: layout paint;
 }
 
 .feature-card img {
@@ -1050,11 +1065,14 @@ h3 {
     text-align: left;
     cursor: pointer;
     transition: transform 0.2s, border-color 0.2s;
+    will-change: transform, opacity;
+    transform: translateZ(0);
+    contain: layout paint;
 }
 
 .gallery-card:hover,
 .gallery-card:focus-visible {
-    transform: translateY(-3px);
+    transform: translate3d(0, -3px, 0);
     border-color: rgba(37, 99, 235, 0.6);
 }
 
@@ -1075,9 +1093,12 @@ h3 {
 }
 
 .lightbox {
-    position: relative;
+    position: fixed;
+    inset: 0;
     width: min(920px, 92vw);
     max-width: none;
+    height: fit-content;
+    max-height: calc(100vh - 32px);
     margin: auto;
     padding: 0;
     border: 0;
@@ -1141,7 +1162,7 @@ h3 {
     align-self: start;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 2px;
 }
 
 .footer-socials {
@@ -1284,6 +1305,8 @@ h3 {
 
     .nav {
         flex-wrap: wrap;
+        column-gap: 16px;
+        row-gap: 0;
         padding-block: 12px;
     }
 
@@ -1295,33 +1318,106 @@ h3 {
     .nav-toggle {
         display: inline-flex;
         flex-direction: column;
+        align-items: center;
+        justify-content: center;
         gap: 4px;
+        min-width: 44px;
+        min-height: 44px;
         padding: 8px;
         border: 1px solid var(--line);
         border-radius: 8px;
         background: none;
+        cursor: pointer;
+        transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .nav-toggle:hover {
+        background: rgba(16, 35, 58, 0.06);
+        border-color: rgba(37, 99, 235, 0.5);
+    }
+
+    .nav-toggle:focus-visible {
+        outline: 2px solid var(--blue);
+        outline-offset: 2px;
     }
 
     .nav-toggle span {
         width: 20px;
         height: 2px;
         background: var(--text);
+        border-radius: 2px;
+        transform-origin: center;
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                    opacity 0.2s ease;
+    }
+
+    .nav-toggle[aria-expanded="true"] span:nth-child(1) {
+        transform: translateY(6px) rotate(45deg);
+    }
+
+    .nav-toggle[aria-expanded="true"] span:nth-child(2) {
+        opacity: 0;
+        transform: scaleX(0);
+    }
+
+    .nav-toggle[aria-expanded="true"] span:nth-child(3) {
+        transform: translateY(-6px) rotate(-45deg);
     }
 
     .nav-menu {
-        display: none;
-        width: 100%;
+        display: flex;
         flex-direction: column;
+        width: 100%;
         gap: 4px;
+        max-height: 0;
+        padding-top: 0;
+        opacity: 0;
+        overflow: hidden;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translateY(-8px);
+        transition:
+            max-height 0.38s cubic-bezier(0.4, 0, 0.2, 1),
+            padding-top 0.38s cubic-bezier(0.4, 0, 0.2, 1),
+            opacity 0.28s ease,
+            transform 0.38s cubic-bezier(0.4, 0, 0.2, 1),
+            visibility 0s linear 0.38s;
     }
 
     .nav-menu.is-open {
-        display: flex;
+        max-height: 220px;
+        padding-top: 16px;
+        opacity: 1;
+        overflow-y: auto;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translateY(0);
+        transition:
+            max-height 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+            padding-top 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 0.6s ease,
+            transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+            visibility 0s;
     }
 
     .nav-menu li {
         width: 100%;
+        opacity: 0;
+        transform: translateY(-6px);
+        transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+                    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
     }
+
+    .nav-menu.is-open li {
+        opacity: 1;
+        transform: translateY(0);
+        transition-delay: 0.18s;
+    }
+
+    .nav-menu.is-open li:nth-child(2) { transition-delay: 0.3s; }
+    .nav-menu.is-open li:nth-child(3) { transition-delay: 0.42s; }
+    .nav-menu.is-open li:nth-child(4) { transition-delay: 0.54s; }
+    .nav-menu.is-open li:nth-child(n+5) { transition-delay: 0.66s; }
 
     .nav-menu a {
         display: block;
@@ -1329,6 +1425,10 @@ h3 {
         padding: 10px 16px;
         border-radius: 999px;
         text-align: left;
+    }
+
+    .nav-menu a:focus-visible {
+        outline-offset: -2px;
     }
 
     main {
@@ -1417,4 +1517,128 @@ h3 {
     .hero__sign {
         transform: none;
     }
+
+    .nav-menu,
+    .nav-menu li {
+        transition-delay: 0s !important;
+    }
+}
+
+/* === ANIMASI SCROLL REVEAL === */
+.reveal {
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+.reveal.reveal-visible {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+}
+
+/* === ANIMASI STAGGER === */
+@keyframes staggerFadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.stagger-item {
+    animation: staggerFadeInUp 0.5s ease-out forwards;
+}
+
+/* === ANIMASI FILTER SEARCH === */
+@keyframes filterFadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.member-grid > li {
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.member-grid > li.filter-visible {
+    animation: filterFadeInUp 0.3s ease-out forwards;
+}
+
+/* === ANIMASI MODAL DIALOG === */
+@keyframes modalBackdropFadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes modalSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.modal-siswa {
+    /* Animation handled by GSAP */
+    transition: none;
+}
+
+.modal-siswa::backdrop {
+    /* Animation handled by GSAP */
+    animation: none;
+}
+
+.modal-siswa__dialog {
+    /* Animation handled by GSAP */
+    animation: none;
+}
+
+/* === ANIMASI LIGHTBOX === */
+@keyframes lightboxBackdropFadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes lightboxImageFadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.lightbox::backdrop {
+    animation: lightboxBackdropFadeIn 0.2s ease-out forwards;
+}
+
+.lightbox__image {
+    animation: lightboxImageFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.lightbox:not(.lightbox-visible) .lightbox__image {
+    animation: none;
+    opacity: 0;
+    transform: scale(0.95);
 }

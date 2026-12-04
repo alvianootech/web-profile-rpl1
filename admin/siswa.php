@@ -1,5 +1,5 @@
 <?php
-// admin/siswa.php — Kelola anggota kelas
+// admin/siswa.php - Kelola anggota kelas
 require __DIR__ . '/../includes/bootstrap.php';
 require_admin();
 require __DIR__ . '/partials/layout.php';
@@ -29,6 +29,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $nama = trim($_POST['nama'] ?? '');
             $jabatan = trim($_POST['jabatan'] ?? '') ?: 'Anggota';
             $deskripsi = trim($_POST['deskripsi_singkat'] ?? '');
+            $tentangSaya = trim($_POST['tentang_saya'] ?? '');
+            $sosmedRaw = trim($_POST['sosmed'] ?? '');
+            $sosmed = null;
             $sort = (int) ($_POST['sort_order'] ?? 0);
 
             $existing = null;
@@ -38,11 +41,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $existing = $stmt->fetch() ?: null;
             }
 
+            if ($sosmedRaw !== '') {
+                $decodedSosmed = json_decode($sosmedRaw);
+                if (!is_object($decodedSosmed)) {
+                    $error = 'Media sosial harus berupa objek JSON berisi nama platform dan URL.';
+                } else {
+                    foreach ($decodedSosmed as $url) {
+                        $scheme = is_string($url) ? parse_url($url, PHP_URL_SCHEME) : null;
+                        if (!is_string($url) || !filter_var($url, FILTER_VALIDATE_URL) || !in_array(strtolower((string) $scheme), ['http', 'https'], true)) {
+                            $error = 'Setiap URL media sosial harus berupa URL HTTP atau HTTPS yang valid.';
+                            break;
+                        }
+                    }
+                    if ($error === null) {
+                        $sosmed = json_encode($decodedSosmed, JSON_UNESCAPED_SLASHES);
+                    }
+                }
+            }
+
             if ($nama === '') {
                 $error = 'Nama anggota wajib diisi.';
             } elseif ($action === 'edit' && !$existing) {
                 $error = 'Data anggota tidak ditemukan.';
-            } else {
+            } elseif ($error === null) {
                 $upload = upload_image('foto', 5);
                 if ($upload['error']) {
                     $error = $upload['error'];
@@ -60,12 +81,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
 
                     if ($action === 'add') {
-                        $pdo->prepare('INSERT INTO siswa (nama, jabatan, deskripsi_singkat, foto, sort_order) VALUES (?,?,?,?,?)')
-                            ->execute([$nama, $jabatan, $deskripsi, $foto, $sort]);
+                        $pdo->prepare('INSERT INTO siswa (nama, jabatan, deskripsi_singkat, tentang_saya, foto, sosmed, sort_order) VALUES (?,?,?,?,?,?,?)')
+                            ->execute([$nama, $jabatan, $deskripsi, $tentangSaya, $foto, $sosmed, $sort]);
                         flash('success', 'Anggota berhasil ditambahkan.');
                     } else {
-                        $pdo->prepare('UPDATE siswa SET nama=?, jabatan=?, deskripsi_singkat=?, foto=?, sort_order=? WHERE id=?')
-                            ->execute([$nama, $jabatan, $deskripsi, $foto, $sort, $id]);
+                        $pdo->prepare('UPDATE siswa SET nama=?, jabatan=?, deskripsi_singkat=?, tentang_saya=?, foto=?, sosmed=?, sort_order=? WHERE id=?')
+                            ->execute([$nama, $jabatan, $deskripsi, $tentangSaya, $foto, $sosmed, $sort, $id]);
                         flash('success', 'Anggota berhasil diperbarui.');
                     }
                     redirect('siswa.php');
@@ -90,6 +111,8 @@ if ($error && $_SERVER['REQUEST_METHOD'] === 'POST') {
         'nama' => $_POST['nama'] ?? '',
         'jabatan' => $_POST['jabatan'] ?? 'Anggota',
         'deskripsi_singkat' => $_POST['deskripsi_singkat'] ?? '',
+        'tentang_saya' => $_POST['tentang_saya'] ?? '',
+        'sosmed' => $_POST['sosmed'] ?? '',
         'foto' => '',
         'sort_order' => $_POST['sort_order'] ?? '',
     ];
@@ -99,6 +122,13 @@ if ($error && $_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $rows = $pdo->query('SELECT * FROM siswa ORDER BY sort_order, id')->fetchAll();
+$sosmedInput = $_POST['sosmed'] ?? '';
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' && !empty($edit['sosmed'])) {
+    $decodedSosmed = json_decode($edit['sosmed'], true);
+    if (is_array($decodedSosmed)) {
+        $sosmedInput = json_encode($decodedSosmed, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) ?: '';
+    }
+}
 
 admin_head('Anggota Kelas', $error);
 ?>
@@ -139,6 +169,15 @@ admin_head('Anggota Kelas', $error);
               <div class="field field-full">
                 <label for="deskripsi_singkat">Deskripsi Singkat</label>
                 <input type="text" id="deskripsi_singkat" name="deskripsi_singkat" maxlength="255" value="<?php echo e($edit['deskripsi_singkat'] ?? ''); ?>" placeholder="Anggota XII RPL 1.">
+              </div>
+              <div class="field field-full">
+                <label for="tentang_saya">Tentang Saya</label>
+                <textarea id="tentang_saya" name="tentang_saya" rows="4"><?php echo e($edit['tentang_saya'] ?? ''); ?></textarea>
+              </div>
+              <div class="field field-full">
+                <label for="sosmed">Media Sosial (JSON)</label>
+                <textarea id="sosmed" name="sosmed" rows="4" placeholder='{"instagram":"https://instagram.com/username"}'><?php echo e($sosmedInput); ?></textarea>
+                <span class="field-hint">Opsional. Isi objek JSON dengan URL HTTP atau HTTPS, misalnya {"instagram":"https://instagram.com/username"}.</span>
               </div>
               <div class="field">
                 <label for="sort_order">Urutan</label>

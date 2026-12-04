@@ -1,13 +1,14 @@
 <?php
-$pageTitle  = 'Anggota — XII RPL 1';
+$pageTitle  = 'Anggota - XII RPL 1';
 $activePage = 'anggota';
 $kelasFile  = __DIR__ . '/data/kelas.php';
 $siswaFile  = __DIR__ . '/data/siswa.php';
 $kelas      = is_file($kelasFile) ? require $kelasFile : [];
 $siswa      = is_file($siswaFile) ? require $siswaFile : [];
 require __DIR__ . '/includes/public-data.php';
-$kelas      = rpl_public_profile($kelas);
-$siswa      = rpl_public_siswa($siswa);
+$kelas = rpl_public_profile($kelas);
+$siswa = rpl_public_siswa($siswa);
+$kelas['statistik']['siswa'] = count($siswa);
 
 require __DIR__ . '/includes/header.php';
 ?>

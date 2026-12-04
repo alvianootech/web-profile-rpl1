@@ -7,14 +7,54 @@ if (!isset($siswa)) {
     $siswaFile = __DIR__ . '/../data/siswa.php';
     $siswa = is_file($siswaFile) ? require $siswaFile : [];
 }
+if (function_exists('rpl_public_siswa')) {
+    $siswa = rpl_public_siswa($siswa);
+}
 
-$pembuatRows = $kelas['pembuat'] ?? [];
-$pembuat = is_array($pembuatRows) && isset($pembuatRows[0]) && is_array($pembuatRows[0])
-    ? $pembuatRows[0]
-    : (is_array($pembuatRows) ? $pembuatRows : []);
-$creatorName = trim((string) ($pembuat['nama'] ?? 'Nama Pembuat'));
-$creatorRole = trim((string) ($pembuat['peran'] ?? 'Peran'));
-$initials = rpl_initials($creatorName);
+$pembuat = $kelas['pembuat'] ?? [];
+
+if (function_exists('rpl_public_contacts')) {
+    $dbContacts = rpl_public_contacts();
+    if ($dbContacts !== []) {
+        $kelas['sosmed'] = [];
+        foreach ($dbContacts as $contact) {
+            $url = trim($contact['url'] ?? $contact['value'] ?? '');
+            $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+            if (
+                in_array($scheme, ['http', 'https'], true)
+                    ? !filter_var($url, FILTER_VALIDATE_URL)
+                    : ($scheme !== 'mailto' || !filter_var(substr($url, 7), FILTER_VALIDATE_EMAIL))
+            ) {
+                continue;
+            }
+
+            $platform = strtolower(trim($contact['platform'] ?? 'lainnya')) ?: 'lainnya';
+            $key = isset($kelas['sosmed'][$platform]) ? $platform . '-' . ($contact['id'] ?? count($kelas['sosmed'])) : $platform;
+            $kelas['sosmed'][$key] = [
+                'url' => $url,
+                'label' => $contact['label'] ?? $contact['platform'] ?? 'Kontak',
+                'handle' => $contact['label'] ?? $contact['platform'] ?? 'Kontak',
+            ];
+        }
+    }
+}
+
+if (function_exists('rpl_public_pembuat')) {
+    $dbPembuat = rpl_public_pembuat();
+    if (!empty($dbPembuat)) {
+        $pembuat = $dbPembuat;
+    }
+}
+
+if (isset($pembuat['nama'])) {
+    $pembuat = [$pembuat];
+}
+
+if (!is_array($pembuat) || $pembuat === []) {
+    $pembuat = [
+        ['nama' => 'Nama Pembuat 1', 'peran' => 'Pengembang 1', 'foto' => ''],
+    ];
+}
 
 $footerLinks = [
     'index.php'  => 'Beranda',
@@ -90,6 +130,8 @@ $footerLinks = [
     </div>
 </footer>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
 <script src="assets/js/script.js"></script>
 </body>
 </html>

@@ -132,10 +132,11 @@ function rpl_public_profile(array $fallback): array
 
 function rpl_public_siswa(array $fallback): array
 {
-    if (rpl_public_settings() === null) {
+    $rows = rpl_public_rows('SELECT nama, jabatan, deskripsi_singkat, tentang_saya, foto, sosmed FROM siswa ORDER BY sort_order, id');
+    if (rpl_public_settings() === null && $rows === []) {
         return $fallback;
     }
-    $rows = rpl_public_rows('SELECT nama, jabatan, deskripsi_singkat, tentang_saya, foto, sosmed FROM siswa ORDER BY sort_order, id');
+
     foreach ($rows as &$row) {
         if (!empty($row['sosmed'])) {
             $row['sosmed'] = json_decode($row['sosmed'], true) ?: [];

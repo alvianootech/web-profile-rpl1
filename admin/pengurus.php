@@ -1,5 +1,5 @@
 <?php
-// admin/pengurus.php — Kelola pengurus kelas
+// admin/pengurus.php - Kelola pengurus kelas
 require __DIR__ . '/../includes/bootstrap.php';
 require_admin();
 require __DIR__ . '/partials/layout.php';

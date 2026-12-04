@@ -1,4 +1,11 @@
+// Register GSAP plugins
+gsap.registerPlugin(ScrollTrigger);
+
+// Respect user's motion preferences
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 document.addEventListener('DOMContentLoaded', function () {
+    // ===== NAVIGATION TOGGLE =====
     const toggle = document.querySelector('.nav-toggle');
     const menu = document.querySelector('.nav-menu');
 
@@ -24,6 +31,94 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    // ===== SCROLL REVEAL ANIMATION =====
+    // Apply fade + slide up to sections entering viewport
+    if (!prefersReducedMotion) {
+        const revealElements = document.querySelectorAll(
+            '.section, .gallery-card, .timeline-item'
+        );
+
+        revealElements.forEach(function(el) {
+            gsap.from(el, {
+                opacity: 0,
+                y: 12,
+                duration: 0.9,
+                ease: 'power3.out',
+                force3D: true,
+                scrollTrigger: {
+                    trigger: el,
+                    start: 'top 90%',
+                    toggleActions: 'play none none none'
+                }
+            });
+        });
+    }
+
+    // ===== STAGGER ANIMATION =====
+    // Stat cards stagger on scroll
+    if (!prefersReducedMotion) {
+        const statGrid = document.querySelector('.stats-grid');
+        if (statGrid && statGrid.children.length > 0) {
+            gsap.from(statGrid.children, {
+                opacity: 0,
+                y: 8,
+                duration: 0.8,
+                stagger: 0.15,
+                ease: 'power3.out',
+                force3D: true,
+                scrollTrigger: {
+                    trigger: statGrid,
+                    start: 'top 85%',
+                    toggleActions: 'play none none none'
+                }
+            });
+        }
+
+        // Gallery grid stagger
+        const galleryGrid = document.querySelector('.gallery-grid');
+        if (galleryGrid && galleryGrid.children.length > 0) {
+            gsap.from(galleryGrid.children, {
+                opacity: 0,
+                y: 8,
+                duration: 0.8,
+                stagger: 0.15,
+                ease: 'power3.out',
+                force3D: true,
+                scrollTrigger: {
+                    trigger: galleryGrid,
+                    start: 'top 85%',
+                    toggleActions: 'play none none none'
+                }
+            });
+        }
+    }
+
+    // ===== NUMBER COUNTER ANIMATION =====
+    // Count up stat numbers on scroll
+    if (!prefersReducedMotion) {
+        const statNumbers = document.querySelectorAll('.stat-card strong');
+        statNumbers.forEach(function(el) {
+            const finalValue = parseInt(el.textContent, 10);
+            if (!isNaN(finalValue) && finalValue > 0) {
+                const obj = { value: 0 };
+                gsap.to(obj, {
+                    value: finalValue,
+                    duration: 1.2,
+                    ease: 'power3.out',
+                    scrollTrigger: {
+                        trigger: el.closest('.stat-card'),
+                        start: 'top 85%',
+                        once: true
+                    },
+                    onUpdate: function() {
+                        el.textContent = Math.floor(obj.value);
+                    }
+                });
+            }
+        });
+    }
+
+    // ===== SEARCH/FILTER ANIMATION =====
     const search = document.getElementById('search-anggota');
     if (search) {
         const cards = Array.from(document.querySelectorAll('.member-grid > li'));
@@ -37,6 +132,15 @@ document.addEventListener('DOMContentLoaded', function () {
             cards.forEach(function (card) {
                 const text = (card.dataset.search || card.textContent).toLowerCase();
                 const match = text.includes(query);
+
+                if (!prefersReducedMotion) {
+                    if (match && card.hidden) {
+                        gsap.to(card, { opacity: 1, duration: 0.4, ease: 'power2.out', force3D: true });
+                    } else if (!match && !card.hidden) {
+                        gsap.to(card, { opacity: 0, duration: 0.3, ease: 'power2.in', force3D: true });
+                    }
+                }
+
                 card.hidden = !match;
                 if (match) visible++;
             });
@@ -52,18 +156,32 @@ document.addEventListener('DOMContentLoaded', function () {
         search.addEventListener('input', applyFilter);
     }
 
+    // ===== LIGHTBOX =====
     const lightbox = document.getElementById('lightbox');
     if (lightbox) {
         const image = lightbox.querySelector('.lightbox__image');
         const caption = lightbox.querySelector('.lightbox__caption');
         const closeButton = lightbox.querySelector('.lightbox__close');
+        let activeGalleryCard = null;
+        let galleryScrollX = 0;
+        let galleryScrollY = 0;
+
+        function restoreGalleryPosition() {
+            if (activeGalleryCard) {
+                activeGalleryCard.focus({ preventScroll: true });
+                activeGalleryCard = null;
+            }
+            window.scrollTo(galleryScrollX, galleryScrollY);
+        }
 
         function closeLightbox() {
+            lightbox.classList.remove('lightbox-visible');
             if (typeof lightbox.close === 'function') {
                 lightbox.close();
             } else {
                 lightbox.removeAttribute('open');
             }
+            restoreGalleryPosition();
         }
 
         document.querySelectorAll('.gallery-card').forEach(function (card) {
@@ -71,25 +189,40 @@ document.addEventListener('DOMContentLoaded', function () {
                 const src = card.dataset.src || '';
                 const text = card.dataset.caption || '';
 
+                activeGalleryCard = card;
+                galleryScrollX = window.scrollX;
+                galleryScrollY = window.scrollY;
+
                 image.src = src;
                 image.alt = text;
                 caption.textContent = text;
+                lightbox.classList.add('lightbox-visible');
 
                 if (typeof lightbox.showModal === 'function') {
                     lightbox.showModal();
                 } else {
                     lightbox.setAttribute('open', '');
                 }
+                window.scrollTo(galleryScrollX, galleryScrollY);
             });
         });
 
-        closeButton.addEventListener('click', closeLightbox);
+        if (closeButton) {
+            closeButton.addEventListener('click', closeLightbox);
+        }
 
         lightbox.addEventListener('click', function (event) {
             if (event.target === lightbox) closeLightbox();
         });
-    }
 
+        lightbox.addEventListener('close', function () {
+            lightbox.classList.remove('lightbox-visible');
+            restoreGalleryPosition();
+        });
+    }
+    // If lightbox doesn't exist on this page, that's okay - no error
+
+    // ===== MODAL SISWA =====
     const modalSiswa = document.getElementById('modal-siswa');
     if (modalSiswa) {
         const modalFoto = document.getElementById('modal-siswa-foto');
@@ -120,7 +253,7 @@ document.addEventListener('DOMContentLoaded', function () {
             modalJabatan.textContent = data.jabatan || 'Anggota';
             modalTentang.textContent = data.tentang_saya || data.deskripsi_singkat || 'Belum ada biodata singkat.';
 
-            // Media Sosial (SVG Icons: Instagram & GitHub)
+            // Media Sosial
             modalSosmed.innerHTML = '';
             const sosmed = data.sosmed || {};
             let hasSosmed = false;
@@ -133,6 +266,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 github: {
                     label: 'GitHub',
                     svg: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>'
+                },
+                tiktok: {
+                    label: 'TikTok',
+                    svg: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.29 0 .58.04.86.12V9.42a6.34 6.34 0 0 0-.86-.06 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.41a8.27 8.27 0 0 0 4.77 1.72V6.69z"/></svg>'
                 }
             };
 
@@ -162,6 +299,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 modalSosmed.appendChild(emptyMsg);
             }
 
+            // Show modal - NO ANIMATION, just show
+            gsap.set(modalSiswa, { clearProps: 'opacity' });
             if (typeof modalSiswa.showModal === 'function') {
                 modalSiswa.showModal();
             } else {
@@ -170,22 +309,44 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         function closeModalSiswa() {
-            if (typeof modalSiswa.close === 'function') {
-                modalSiswa.close();
+            if (!prefersReducedMotion) {
+                gsap.to(modalSiswa, {
+                    opacity: 0,
+                    duration: 0.3,
+                    ease: 'power2.in',
+                    force3D: true,
+                    onComplete: function() {
+                        if (typeof modalSiswa.close === 'function') {
+                            modalSiswa.close();
+                        } else {
+                            modalSiswa.removeAttribute('open');
+                        }
+                    }
+                });
             } else {
-                modalSiswa.removeAttribute('open');
+                if (typeof modalSiswa.close === 'function') {
+                    modalSiswa.close();
+                } else {
+                    modalSiswa.removeAttribute('open');
+                }
             }
         }
 
+        // Attach click handlers to member cards
         document.querySelectorAll('.member-card').forEach(function (card) {
             function triggerCard() {
                 const dataRaw = card.getAttribute('data-detail');
                 if (dataRaw) {
                     try {
-                        const data = JSON.parse(dataRaw);
+                        // Decode HTML entities
+                        const textarea = document.createElement('textarea');
+                        textarea.innerHTML = dataRaw;
+                        const decoded = textarea.value;
+                        
+                        const data = JSON.parse(decoded);
                         openModalSiswa(data);
                     } catch (e) {
-                        console.error('Gagal parsing data detail:', e);
+                        console.error('Gagal parsing data detail:', e, 'Raw:', dataRaw);
                     }
                 }
             }

@@ -1,5 +1,5 @@
 <?php
-// admin/partials/layout.php — kerangka halaman admin (head + sidebar + topbar)
+// admin/partials/layout.php - kerangka halaman admin (head + sidebar + topbar)
 
 function admin_head(string $title, ?string $error = null): void
 {
