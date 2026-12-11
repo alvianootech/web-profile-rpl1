@@ -122,24 +122,22 @@ export function initAnimations() {
         revealFrom(el, { x: 36 });
     });
 
-    // Member grid 3D entrance & tilt
+    // Member grid entrance sederhana
     const memberGrid = document.querySelector('.member-grid');
     if (memberGrid && memberGrid.children.length > 0) {
         const cards = Array.from(memberGrid.children);
         
-        // Entrance with batch to handle viewport items on load
+        // Entrance: fade-up sederhana
         window.ScrollTrigger.batch(cards, {
             start: 'top 92%',
             onEnter: batch => gsap.from(batch, {
                 opacity: 0,
-                y: 60,
-                scale: 0.75,
-                rotationX: -15,
-                stagger: 0.08,
-                duration: 0.9,
-                ease: 'back.out(1.4)',
+                y: 24,
+                stagger: 0.05,
+                duration: 0.5,
+                ease: 'power2.out',
                 force3D: true,
-                clearProps: 'all'
+                clearProps: 'transform,opacity'
             })
         });
 
