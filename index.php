@@ -5,6 +5,8 @@ $kelasFile  = __DIR__ . '/data/kelas.php';
 $kelas      = is_file($kelasFile) ? require $kelasFile : [];
 require __DIR__ . '/includes/public-data.php';
 $kelas      = rpl_public_profile($kelas);
+$kelas += ['nama' => 'XII RPL 1', 'angkatan' => '', 'hero_lead' => '', 'hero_foto' => ''];
+$kelas['statistik'] = array_merge(['siswa' => 0, 'guru' => 0, 'kegiatan' => 0], $kelas['statistik'] ?? []);
 
 require __DIR__ . '/includes/header.php';
 ?>

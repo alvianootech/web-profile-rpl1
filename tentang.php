@@ -8,6 +8,8 @@ $siswa      = is_file($siswaFile) ? require $siswaFile : [];
 require __DIR__ . '/includes/public-data.php';
 $kelas      = rpl_public_profile($kelas);
 $siswa      = rpl_public_siswa($siswa);
+$kelas += ['deskripsi' => '', 'hero_foto' => '', 'perjalanan' => []];
+$kelas['wali_kelas'] = array_merge(['nama' => '', 'peran' => 'Wali Kelas', 'foto' => '', 'keterangan' => ''], $kelas['wali_kelas'] ?? []);
 
 require __DIR__ . '/includes/header.php';
 ?>

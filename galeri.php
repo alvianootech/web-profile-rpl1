@@ -7,7 +7,7 @@ require __DIR__ . '/includes/public-data.php';
 $kelas      = rpl_public_profile($kelas);
 
 $album = [];
-foreach ($kelas['galeri'] as $foto) {
+foreach (($kelas['galeri'] ?? []) as $foto) {
     $album[$foto['kategori']][] = $foto;
 }
 
