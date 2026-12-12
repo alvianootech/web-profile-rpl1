@@ -86,11 +86,10 @@ ul {
     top: 0;
     z-index: 20;
     border-bottom: 1px solid rgba(220, 228, 238, 0.35);
-    background: rgba(244, 247, 251, 0.42);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: rgba(244, 247, 251, 0.78);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     transition: background 0.3s ease, border-color 0.3s ease;
-    will-change: transform;
     transform: translateZ(0);
 }
 
@@ -421,8 +420,6 @@ h3 {
 
 .section {
     margin-top: 48px;
-    will-change: transform, opacity;
-    transform: translateZ(0);
 }
 
 .section > h2 {
@@ -499,7 +496,6 @@ h3 {
     cursor: pointer;
     box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.08);
     transition: border-color 0.3s ease, box-shadow 0.3s ease;
-    will-change: transform, opacity;
     transform-style: preserve-3d;
 }
 
@@ -523,7 +519,49 @@ h3 {
     margin: 10px 10px 0;
     border-radius: 12px;
     overflow: hidden;
-    background: rgba(37, 99, 235, 0.1);
+}
+
+.member-card__photo:not(.is-loaded),
+.hero__media:not(.is-loaded),
+.feature-card:not(.is-loaded),
+.gallery-card:not(.is-loaded) {
+    background: linear-gradient(
+        110deg,
+        rgba(37, 99, 235, 0.08) 25%,
+        rgba(37, 99, 235, 0.18) 45%,
+        rgba(37, 99, 235, 0.08) 65%
+    );
+    background-size: 200% 100%;
+    animation: member-shimmer 1.4s ease-in-out infinite;
+}
+
+.member-card__photo.is-loaded {
+    background: rgba(37, 99, 235, 0.08);
+}
+
+@keyframes member-shimmer {
+    to {
+        background-position-x: -200%;
+    }
+}
+
+.member-card__photo img,
+.hero__media img,
+.feature-card img,
+.gallery-card img,
+.teacher-card > img,
+.person-card__avatar--photo {
+    opacity: 0;
+    transition: opacity 0.25s ease, transform 0.3s ease;
+}
+
+.member-card__photo img.is-loaded,
+.hero__media img.is-loaded,
+.feature-card img.is-loaded,
+.gallery-card img.is-loaded,
+.teacher-card > img.is-loaded,
+.person-card__avatar--photo.is-loaded {
+    opacity: 1;
 }
 
 .member-card__photo img {
@@ -531,8 +569,6 @@ h3 {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.3s ease;
-    will-change: transform;
 }
 
 .member-card:hover .member-card__photo img {
@@ -833,8 +869,6 @@ h3 {
     border-radius: 18px;
     background: var(--surface);
     transition: transform 0.2s, border-color 0.2s;
-    will-change: transform, opacity;
-    transform: translateZ(0);
     contain: layout paint;
 }
 
@@ -871,8 +905,6 @@ h3 {
     border: 1px solid var(--line);
     border-radius: 16px;
     background: var(--surface);
-    will-change: transform, opacity;
-    transform: translateZ(0);
     contain: layout paint;
 }
 
@@ -969,6 +1001,7 @@ h3 {
 }
 
 .person-card {
+    height: 100%;
     display: flex;
     align-items: center;
     gap: 12px;
@@ -993,7 +1026,6 @@ h3 {
 
 .person-card__avatar--photo {
     object-fit: cover;
-    border: 1px solid var(--blue);
 }
 
 .person-card > div {
@@ -1069,8 +1101,6 @@ h3 {
     text-align: left;
     cursor: pointer;
     transition: transform 0.2s, border-color 0.2s;
-    will-change: transform, opacity;
-    transform: translateZ(0);
     contain: layout paint;
 }
 
@@ -1304,7 +1334,7 @@ h3 {
 
 .creator-avatar--photo {
     object-fit: cover;
-    border: 1px solid var(--blue);
+    border: none;
 }
 
 .creator-name {

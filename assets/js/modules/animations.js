@@ -186,6 +186,28 @@ export function initAnimations() {
         });
     }
 
+    // Gallery grid: masuk bergantian kiri & kanan saat scroll
+    const galleryItems = document.querySelectorAll('.gallery-grid > li');
+    if (galleryItems.length > 0) {
+        galleryItems.forEach((item, index) => {
+            gsap.set(item, { opacity: 0, x: index % 2 === 0 ? -32 : 32 });
+        });
+
+        window.ScrollTrigger.batch(galleryItems, {
+            start: 'top 90%',
+            once: true,
+            onEnter: batch => gsap.to(batch, {
+                opacity: 1,
+                x: 0,
+                stagger: 0.06,
+                duration: 0.55,
+                ease: 'power2.out',
+                force3D: true,
+                clearProps: 'transform,opacity'
+            })
+        });
+    }
+
     // Count up stat numbers on scroll
     const statNumbers = document.querySelectorAll('.stat-card strong');
     statNumbers.forEach(function (el) {
