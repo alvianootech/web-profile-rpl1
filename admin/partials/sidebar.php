@@ -38,10 +38,10 @@ $sections = [
 <aside class="sidebar" id="sidebar">
 
   <div class="sidebar-header">
-    <div class="sidebar-logo">
+    <a href="index.php" class="sidebar-logo">
       <img src="../assets/images/Logo-Kelas-RPL-1.jpg" alt="Logo XII RPL 1">
       <span>ADMIN XII RPL 1</span>
-    </div>
+    </a>
   </div>
 
   <nav class="sidebar-nav">
@@ -56,14 +56,6 @@ $sections = [
       <?php endforeach; ?>
     </div>
     <?php endforeach; ?>
-
-    <div class="nav-section">
-      <p class="nav-section-label">WEBSITE</p>
-      <a href="../index.php" class="nav-item" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24"><?php echo $icons['ext']; ?></svg>
-        Lihat Website
-      </a>
-    </div>
   </nav>
 
   <div class="sidebar-footer">

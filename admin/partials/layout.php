@@ -28,7 +28,6 @@ function admin_head(string $title, ?string $error = null): void
         <span class="topbar-title"><?php echo e($title); ?></span>
       </div>
       <div class="topbar-actions">
-        <a href="../index.php" class="btn btn-ghost btn-sm" target="_blank" rel="noopener">Lihat Website ↗</a>
         <a href="logout.php" class="btn btn-ghost btn-sm" onclick="return showLogoutModal(event)">Logout</a>
       </div>
     </div>
