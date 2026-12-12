@@ -9,6 +9,12 @@ require __DIR__ . '/includes/public-data.php';
 $kelas = rpl_public_profile($kelas);
 $siswa = rpl_public_siswa($siswa);
 $kelas['statistik']['siswa'] = count($siswa);
+foreach ($siswa as &$anggota) {
+    $anggota['jabatan'] ??= '';
+    $anggota['deskripsi_singkat'] ??= '';
+    $anggota['foto'] ??= '';
+}
+unset($anggota);
 
 require __DIR__ . '/includes/header.php';
 ?>

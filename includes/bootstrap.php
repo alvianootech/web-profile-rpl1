@@ -17,6 +17,9 @@ $dbUser = getenv('DB_USER') ?: 'root';
 $dbPass = getenv('DB_PASS') ?: '';
 $dbPort = getenv('DB_PORT') ?: '3306';
 
+/** Versi skema tertinggi yang didukung kode ini; naikkan bersama perubahan skema. */
+const SCHEMA_VERSION = 1;
+
 try {
     $server = new PDO(
         "mysql:host={$dbHost};port={$dbPort};charset=utf8mb4",
@@ -33,6 +36,8 @@ try {
         [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]
     );
 
+    // Blok CREATE TABLE hanya berjalan saat versi skema tertinggal (lihat finish_migration).
+    if (needs_migration($pdo)) {
     $pdo->exec("CREATE TABLE IF NOT EXISTS admins (
         id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
         username VARCHAR(100) NOT NULL UNIQUE,
@@ -134,6 +139,8 @@ $pdo->exec("CREATE TABLE IF NOT EXISTS pembuat (
         foto VARCHAR(255) DEFAULT NULL,
         sort_order INT NOT NULL DEFAULT 1
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    finish_migration($pdo);
+    }
 
     seed_class_content($pdo);
 
@@ -150,7 +157,7 @@ $pdo->exec("CREATE TABLE IF NOT EXISTS pembuat (
     echo '<!doctype html><meta charset="utf-8"><title>Database tidak terhubung</title>';
     echo '<h1>Database belum terhubung</h1>';
     echo '<p>Pastikan MySQL Laragon aktif dan database dapat diakses.</p>';
-    echo '<p><strong>Detail:</strong> ' . htmlspecialchars($exception->getMessage(), ENT_QUOTES, 'UTF-8') . '</p>';
+    error_log('Gagal terhubung ke database: ' . $exception->getMessage());
     exit;
 }
 
@@ -317,9 +324,47 @@ function next_sort_order(PDO $pdo, string $table): int
 }
 
 /**
- * Isi database dari data/kelas.php dan data/siswa.php satu kali saja,
- * supaya konten yang sudah ada di website tidak hilang saat admin dipakai.
+ * True bila versi skema di database tertinggal dari kode.
+ * Tabel settings dibuat lebih dulu karena versi disimpan di sana.
  */
+function needs_migration(PDO $pdo): bool
+{
+    $pdo->exec("CREATE TABLE IF NOT EXISTS settings (
+        k VARCHAR(60) PRIMARY KEY,
+        v TEXT
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+    $stmt = $pdo->prepare('SELECT v FROM settings WHERE k = ?');
+    $stmt->execute(['schema_version']);
+    return (int) ($stmt->fetchColumn() ?: 0) < SCHEMA_VERSION;
+}
+
+/**
+ * Tambahkan kolom yang ditambahkan setelah tabel dibuat pertama kali,
+ * lalu tandai versi skema. MySQL 8 tidak mendukung ADD COLUMN IF NOT EXISTS,
+ * jadi keberadaan kolom dicek lewat information_schema.
+ */
+function finish_migration(PDO $pdo): void
+{
+    if (!schema_has_column($pdo, 'siswa', 'tentang_saya')) {
+        $pdo->exec('ALTER TABLE siswa ADD COLUMN tentang_saya TEXT DEFAULT NULL');
+    }
+    if (!schema_has_column($pdo, 'siswa', 'sosmed')) {
+        $pdo->exec('ALTER TABLE siswa ADD COLUMN sosmed JSON DEFAULT NULL');
+    }
+    set_setting($pdo, 'schema_version', (string) SCHEMA_VERSION);
+}
+
+function schema_has_column(PDO $pdo, string $table, string $column): bool
+{
+    $stmt = $pdo->prepare(
+        'SELECT COUNT(*) FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?'
+    );
+    $stmt->execute([$table, $column]);
+    return (int) $stmt->fetchColumn() > 0;
+}
+
 function seed_class_content(PDO $pdo): void
 {
     $done = $pdo->query("SELECT COUNT(*) FROM settings WHERE k = 'seeded'")->fetchColumn();
@@ -331,6 +376,13 @@ function seed_class_content(PDO $pdo): void
     $siswaFile = dirname(__DIR__) . '/data/siswa.php';
     $kelas = is_file($kelasFile) ? (require $kelasFile) : [];
     $siswa = is_file($siswaFile) ? (require $siswaFile) : [];
+
+    // Jalur seed resmi adalah dump SQL di folder database/. Bila file statis
+    // tidak ada, jangan tandai seeded: halaman publik memakai fallback kosong
+    // dan admin mengisi data manual lewat panel.
+    if (!$kelas && !$siswa) {
+        return;
+    }
 
     $pdo->beginTransaction();
     try {
