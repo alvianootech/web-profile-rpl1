@@ -2,9 +2,7 @@
 // admin/contacts.php - CRUD Contacts
 require __DIR__ . '/../includes/bootstrap.php';
 
-if (!isset($_SESSION['admin_id'])) {
-    redirect('login.php');
-}
+require_admin();
 
 $platforms = ['Email', 'Instagram', 'WhatsApp', 'Website', 'Lainnya'];
 

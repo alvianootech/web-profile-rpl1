@@ -1,2 +1,17 @@
 # URL rewriting disabled
 RewriteEngine Off
+
+# Jangan pernah sajikan file sensitif (dump DB, dokumentasi internal, rahasia).
+<FilesMatch "\.(sql|md|env|ini|log|bak|sh|key)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# Blokir folder internal dan metadata git.
+RedirectMatch 403 ^/(.*/)?(database|includes|data)(/|$)
+RedirectMatch 403 ^/(.*/)?\.git(/|$)

@@ -13,5 +13,5 @@ Thumbs.db
 # /assets/uploads/*
 # !/assets/uploads/.gitkeep
 
-# Dump database - dibuka untuk kolaborasi tim
-# /database/*-v*.sql
+# Dump database - jangan commit dump berisi data asli
+/database/*.sql

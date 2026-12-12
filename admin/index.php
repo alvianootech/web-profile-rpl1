@@ -14,21 +14,8 @@ $cards = [
     ['Kontak',    $count('contacts'),   'contacts.php'],
 ];
 
-// Peringatan bila password masih bawaan
-$stmt = $pdo->prepare('SELECT password_hash FROM admins WHERE id = ?');
-$stmt->execute([$_SESSION['admin_id']]);
-$hash = $stmt->fetchColumn();
-$defaultPassword = $hash && password_verify('admin123', $hash);
-
 admin_head('Dashboard');
 ?>
-
-      <?php if ($defaultPassword): ?>
-        <div class="notice">
-          <span>Password admin masih bawaan (<strong>admin123</strong>). Segera ganti supaya orang lain tidak bisa mengubah website.</span>
-          <a href="akun.php" class="btn btn-primary btn-sm">Ganti Password</a>
-        </div>
-      <?php endif; ?>
 
       <div class="stats-grid">
         <?php foreach ($cards as [$label, $total, $href]): ?>
