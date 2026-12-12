@@ -35,6 +35,9 @@ export function initSearch() {
         if (empty) {
             empty.hidden = visible !== 0;
         }
+        if (window.ScrollTrigger) {
+            window.ScrollTrigger.refresh();
+        }
     }
 
     search.addEventListener('input', applyFilter);
