@@ -24,6 +24,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (!password_verify($current, $admin['password_hash'])) {
             $error = 'Password saat ini salah.';
+        } elseif ($new === '' && password_verify('admin123', $admin['password_hash'])) {
+            $error = 'Anda wajib mengganti password bawaan.';
         } elseif ($username === '' || strlen($username) > 100) {
             $error = 'Username wajib diisi (maksimal 100 karakter).';
         } elseif ($new !== '' && strlen($new) < 8) {
@@ -49,8 +51,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 admin_head('Akun Admin', $error);
+$isDefaultPassword = password_verify('admin123', $admin['password_hash']);
 ?>
 
+      <?php if ($isDefaultPassword): ?>
+        <div class="alert alert-error" style="max-width:640px">Password masih bawaan. Ganti sekarang sebelum bisa memakai panel lain.</div>
+      <?php endif; ?>
       <div class="box" style="max-width:640px">
         <div class="box-header"><span class="box-title">Username &amp; Password</span></div>
         <div class="box-body">

@@ -8,25 +8,33 @@ if (isset($_SESSION['admin_id'])) {
 }
 
 $error = null;
+$adminCount = (int) $pdo->query('SELECT COUNT(*) FROM admins')->fetchColumn();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_verify()) {
         $error = 'Token keamanan tidak valid. Silakan coba lagi.';
     } else {
-        $username = trim($_POST['username'] ?? '');
+        $username = substr(trim($_POST['username'] ?? ''), 0, 100);
         $password = $_POST['password'] ?? '';
+        $wait = login_throttle($pdo, $username);
 
-        $stmt = $pdo->prepare('SELECT id, username, password_hash FROM admins WHERE username = ? LIMIT 1');
-        $stmt->execute([$username]);
-        $admin = $stmt->fetch();
-
-        if ($admin && password_verify($password, $admin['password_hash'])) {
-            session_regenerate_id(true);
-            $_SESSION['admin_id'] = $admin['id'];
-            $_SESSION['admin_username'] = $admin['username'];
-            redirect('index.php');
+        if ($wait > 0) {
+            $error = 'Terlalu banyak percobaan login. Coba lagi dalam ' . (int) ceil($wait / 60) . ' menit.';
         } else {
-            $error = 'Username atau password salah.';
+            $stmt = $pdo->prepare('SELECT id, username, password_hash FROM admins WHERE username = ? LIMIT 1');
+            $stmt->execute([$username]);
+            $admin = $stmt->fetch();
+
+            if ($admin && password_verify($password, $admin['password_hash'])) {
+                login_clear_failures($pdo, $username);
+                session_regenerate_id(true);
+                $_SESSION['admin_id'] = $admin['id'];
+                $_SESSION['admin_username'] = $admin['username'];
+                redirect('index.php');
+            } else {
+                login_record_failure($pdo, $username);
+                $error = 'Username atau password salah.';
+            }
         }
     }
 }
@@ -51,10 +59,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <h1 class="login-title">Masuk Panel Kelas</h1>
   <p class="login-sub">Kelola konten profil XII RPL 1.</p>
 
+  <?php if ($adminCount === 0): ?>
+    <div class="alert alert-error">
+      Belum ada akun admin. Atur environment variable <code>ADMIN_USER</code> dan <code>ADMIN_PASS</code>
+      (misalnya lewat panel hosting atau <code>SetEnv</code> di <code>.htaccess</code>), lalu muat ulang halaman ini.
+    </div>
+  <?php endif; ?>
+
   <?php if ($error): ?>
     <div class="alert alert-error"><?php echo htmlspecialchars($error); ?></div>
   <?php endif; ?>
 
+  <?php if ($adminCount > 0): ?>
   <form class="login-form" method="POST" action="login.php">
     <?php echo csrf_field(); ?>
 
@@ -98,6 +114,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       Masuk
     </button>
   </form>
+  <?php endif; ?>
 
 </div>
 

@@ -1,6 +1,13 @@
 <?php
 // Shared bootstrap for the admin panel.
 if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path' => '/',
+        'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
     session_start();
 }
 
@@ -112,6 +119,14 @@ try {
         sort_order INT NOT NULL DEFAULT 1
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 
+    $pdo->exec("CREATE TABLE IF NOT EXISTS login_attempts (
+        id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        ip VARCHAR(45) NOT NULL,
+        username VARCHAR(100) NOT NULL,
+        attempted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_attempt (ip, username, attempted_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
 $pdo->exec("CREATE TABLE IF NOT EXISTS pembuat (
         id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
         nama VARCHAR(150) NOT NULL,
@@ -122,11 +137,13 @@ $pdo->exec("CREATE TABLE IF NOT EXISTS pembuat (
 
     seed_class_content($pdo);
 
-    // Create the default admin once. Change it after the first login.
+    // Akun admin pertama hanya dibuat dari environment; tidak ada password hardcode.
     $adminExists = $pdo->query('SELECT COUNT(*) FROM admins')->fetchColumn();
-    if (!$adminExists) {
+    $seedUser = getenv('ADMIN_USER');
+    $seedPass = getenv('ADMIN_PASS');
+    if (!$adminExists && $seedUser && $seedPass) {
         $stmt = $pdo->prepare('INSERT INTO admins (username, password_hash) VALUES (?, ?)');
-        $stmt->execute(['admin', password_hash('admin123', PASSWORD_DEFAULT)]);
+        $stmt->execute([$seedUser, password_hash($seedPass, PASSWORD_DEFAULT)]);
     }
 } catch (Throwable $exception) {
     http_response_code(500);
@@ -155,6 +172,45 @@ function csrf_verify(): bool
 {
     return isset($_POST['csrf_token'], $_SESSION['csrf_token'])
         && hash_equals($_SESSION['csrf_token'], $_POST['csrf_token']);
+}
+
+// Batas percobaan login: 5 gagal per IP+username dalam 15 menit.
+const LOGIN_MAX_ATTEMPTS = 5;
+const LOGIN_WINDOW_MINUTES = 15;
+
+function login_client_ip(): string
+{
+    // Hanya REMOTE_ADDR; header X-Forwarded-For bisa dipalsukan.
+    return $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+}
+
+/** Sisa detik blokir; 0 berarti boleh mencoba. */
+function login_throttle(PDO $pdo, string $username): int
+{
+    $stmt = $pdo->prepare(
+        'SELECT COUNT(*) AS n, TIMESTAMPDIFF(SECOND, MIN(attempted_at), NOW()) AS elapsed
+         FROM login_attempts
+         WHERE ip = ? AND username = ? AND attempted_at > NOW() - INTERVAL ' . LOGIN_WINDOW_MINUTES . ' MINUTE'
+    );
+    $stmt->execute([login_client_ip(), $username]);
+    $row = $stmt->fetch();
+    if (!$row || (int) $row['n'] < LOGIN_MAX_ATTEMPTS) {
+        return 0;
+    }
+    return max(1, LOGIN_WINDOW_MINUTES * 60 - (int) $row['elapsed']);
+}
+
+function login_record_failure(PDO $pdo, string $username): void
+{
+    $pdo->prepare('INSERT INTO login_attempts (ip, username) VALUES (?, ?)')
+        ->execute([login_client_ip(), $username]);
+    $pdo->exec('DELETE FROM login_attempts WHERE attempted_at < NOW() - INTERVAL 1 DAY');
+}
+
+function login_clear_failures(PDO $pdo, string $username): void
+{
+    $pdo->prepare('DELETE FROM login_attempts WHERE ip = ? AND username = ?')
+        ->execute([login_client_ip(), $username]);
 }
 
 function flash(string $type, string $message): void
@@ -224,8 +280,18 @@ function delete_uploaded_file(?string $path): void
 
 function require_admin(): void
 {
+    global $pdo;
     if (!isset($_SESSION['admin_id'])) {
         redirect('login.php');
+    }
+    // ponytail: cek password bawaan tiap request; tambah kolom must_change_password kalau perlu hemat query.
+    if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') !== 'akun.php') {
+        $stmt = $pdo->prepare('SELECT password_hash FROM admins WHERE id = ?');
+        $stmt->execute([$_SESSION['admin_id']]);
+        $hash = $stmt->fetchColumn();
+        if ($hash && password_verify('admin123', $hash)) {
+            redirect('akun.php');
+        }
     }
 }
 
