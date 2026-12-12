@@ -9,9 +9,5 @@ Thumbs.db
 .env
 *.key
 
-# Data runtime dan unggahan pengguna - dibuka untuk kolaborasi tim
-# /assets/uploads/*
-# !/assets/uploads/.gitkeep
-
-# Dump database - jangan commit dump berisi data asli
-/database/*.sql
+# Dump database - jangan commit dump berisi data asli (schema.sql tetap di-commit)
+/database/web_profile_rpl1-v*.sql
