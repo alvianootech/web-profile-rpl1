@@ -63,9 +63,6 @@ require __DIR__ . '/includes/header.php';
                         <img src="<?= htmlspecialchars($anggota['foto'], ENT_QUOTES, 'UTF-8') ?>"
                              alt="Foto <?= htmlspecialchars($anggota['nama'], ENT_QUOTES, 'UTF-8') ?>"
                              loading="lazy">
-                        <span class="member-card__initials" aria-hidden="true">
-                            <?= htmlspecialchars(rpl_initials($anggota['nama']), ENT_QUOTES, 'UTF-8') ?>
-                        </span>
                     </div>
                     <div class="member-card__body">
                         <h2><?= htmlspecialchars($anggota['nama'], ENT_QUOTES, 'UTF-8') ?></h2>

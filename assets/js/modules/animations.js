@@ -122,19 +122,21 @@ export function initAnimations() {
         revealFrom(el, { x: 36 });
     });
 
-    // Member grid entrance sederhana
+    // Member grid: fade-up saat scroll (tanpa kedip) + hover tilt & scale
     const memberGrid = document.querySelector('.member-grid');
     if (memberGrid && memberGrid.children.length > 0) {
         const cards = Array.from(memberGrid.children);
-        
-        // Entrance: fade-up sederhana
+
+        gsap.set(cards, { opacity: 0, y: 20 });
+
         window.ScrollTrigger.batch(cards, {
             start: 'top 92%',
-            onEnter: batch => gsap.from(batch, {
-                opacity: 0,
-                y: 24,
+            once: true,
+            onEnter: batch => gsap.to(batch, {
+                opacity: 1,
+                y: 0,
                 stagger: 0.05,
-                duration: 0.5,
+                duration: 0.45,
                 ease: 'power2.out',
                 force3D: true,
                 clearProps: 'transform,opacity'
