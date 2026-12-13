@@ -167,6 +167,24 @@ function redirect(string $path): void
     exit;
 }
 
+/** Hapus sesi + cookie; dipakai logout.php dan saat akun admin hilang. */
+function destroy_session(): void
+{
+    $_SESSION = [];
+    if (ini_get('session.use_cookies')) {
+        $params = session_get_cookie_params();
+        setcookie(session_name(), '', [
+            'expires' => time() - 42000,
+            'path' => $params['path'] ?? '/',
+            'domain' => $params['domain'] ?? '',
+            'secure' => $params['secure'] ?? false,
+            'httponly' => $params['httponly'] ?? true,
+            'samesite' => $params['samesite'] ?? 'Lax',
+        ]);
+    }
+    session_destroy();
+}
+
 function csrf_field(): string
 {
     if (empty($_SESSION['csrf_token'])) {

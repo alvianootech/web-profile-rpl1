@@ -65,7 +65,7 @@ function hideLogoutModal() {
 }
 
 function confirmLogout() {
-  window.location.href = 'logout.php';
+  document.getElementById('logoutForm').submit();
 }
 
 // Close modal on ESC key
@@ -82,6 +82,8 @@ document.getElementById('logoutModal')?.addEventListener('click', function(e) {
   }
 });
 </script>
+
+<form id="logoutForm" method="POST" action="logout.php" hidden><?php echo csrf_field(); ?></form>
 
 <div id="logoutModal" class="modal-overlay">
   <div class="modal-content">

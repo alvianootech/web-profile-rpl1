@@ -10,7 +10,8 @@ $stmt = $pdo->prepare('SELECT id, username, password_hash FROM admins WHERE id =
 $stmt->execute([$_SESSION['admin_id']]);
 $admin = $stmt->fetch();
 if (!$admin) {
-    redirect('logout.php');
+    destroy_session();
+    redirect('login.php');
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
