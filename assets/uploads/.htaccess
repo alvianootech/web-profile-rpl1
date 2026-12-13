@@ -1,0 +1,26 @@
+# assets/uploads - hanya file gambar statis; PHP tidak boleh dieksekusi
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+
+RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phar
+RemoveType .php .phtml .php3 .php4 .php5 .php7 .php8 .phar
+
+# Hanya ekstensi gambar yang boleh diakses
+<FilesMatch ".*">
+    Order Deny,Allow
+    Deny from all
+    Require all denied
+</FilesMatch>
+
+<FilesMatch "\.(?i:jpe?g|png|webp|gif)$">
+    Allow from all
+    Require all granted
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>
