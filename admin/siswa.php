@@ -18,8 +18,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->execute([$id]);
             $row = $stmt->fetch();
             if ($row) {
-                delete_uploaded_file($row['foto']);
                 $pdo->prepare('DELETE FROM siswa WHERE id = ?')->execute([$id]);
+                $dipakaiLain = $pdo->prepare('SELECT COUNT(*) FROM siswa WHERE foto = ?');
+                $dipakaiLain->execute([$row['foto']]);
+                if (!$dipakaiLain->fetchColumn()) {
+                    delete_uploaded_file($row['foto']);
+                }
             }
             flash('success', 'Anggota berhasil dihapus.');
             redirect('siswa.php');
@@ -68,28 +72,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($upload['error']) {
                     $error = $upload['error'];
                 } else {
-                    $foto = $existing['foto'] ?? '';
+                    $fotoLama = $existing['foto'] ?? '';
+                    $foto = $fotoLama;
                     if ($upload['path']) {
-                        delete_uploaded_file($foto);
                         $foto = $upload['path'];
                     } elseif (!empty($_POST['hapus_foto'])) {
-                        delete_uploaded_file($foto);
                         $foto = '';
                     }
                     if ($sort <= 0) {
                         $sort = $existing['sort_order'] ?? next_sort_order($pdo, 'siswa');
                     }
 
-                    if ($action === 'add') {
-                        $pdo->prepare('INSERT INTO siswa (nama, jabatan, deskripsi_singkat, tentang_saya, foto, sosmed, sort_order) VALUES (?,?,?,?,?,?,?)')
-                            ->execute([$nama, $jabatan, $deskripsi, $tentangSaya, $foto, $sosmed, $sort]);
-                        flash('success', 'Anggota berhasil ditambahkan.');
-                    } else {
-                        $pdo->prepare('UPDATE siswa SET nama=?, jabatan=?, deskripsi_singkat=?, tentang_saya=?, foto=?, sosmed=?, sort_order=? WHERE id=?')
-                            ->execute([$nama, $jabatan, $deskripsi, $tentangSaya, $foto, $sosmed, $sort, $id]);
-                        flash('success', 'Anggota berhasil diperbarui.');
+                    try {
+                        if ($action === 'add') {
+                            $pdo->prepare('INSERT INTO siswa (nama, jabatan, deskripsi_singkat, tentang_saya, foto, sosmed, sort_order) VALUES (?,?,?,?,?,?,?)')
+                                ->execute([$nama, $jabatan, $deskripsi, $tentangSaya, $foto, $sosmed, $sort]);
+                            flash('success', 'Anggota berhasil ditambahkan.');
+                        } else {
+                            $pdo->prepare('UPDATE siswa SET nama=?, jabatan=?, deskripsi_singkat=?, tentang_saya=?, foto=?, sosmed=?, sort_order=? WHERE id=?')
+                                ->execute([$nama, $jabatan, $deskripsi, $tentangSaya, $foto, $sosmed, $sort, $id]);
+                            flash('success', 'Anggota berhasil diperbarui.');
+                        }
+                    } catch (Throwable) {
+                        // DB gagal: file baru dibuang, foto lama tetap utuh.
+                        delete_uploaded_file($upload['path']);
+                        $error = 'Gagal menyimpan data. Silakan coba lagi.';
                     }
-                    redirect('siswa.php');
+
+                    if ($error === null) {
+                        // DB berhasil: foto lama yang terganti kini boleh dihapus.
+                        if ($fotoLama && $fotoLama !== $foto) {
+                            $dipakaiLain = $pdo->prepare('SELECT COUNT(*) FROM siswa WHERE foto = ? AND id <> ?');
+                            $dipakaiLain->execute([$fotoLama, $id]);
+                            if (!$dipakaiLain->fetchColumn()) {
+                                delete_uploaded_file($fotoLama);
+                            }
+                        }
+                        redirect('siswa.php');
+                    }
                 }
             }
         }

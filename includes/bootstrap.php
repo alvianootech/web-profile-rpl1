@@ -18,7 +18,7 @@ $dbPass = getenv('DB_PASS') ?: '';
 $dbPort = getenv('DB_PORT') ?: '3306';
 
 /** Versi skema tertinggi yang didukung kode ini; naikkan bersama perubahan skema. */
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 
 try {
     $server = new PDO(
@@ -36,8 +36,13 @@ try {
         [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]
     );
 
-    // Blok CREATE TABLE hanya berjalan saat versi skema tertinggal (lihat finish_migration).
+    // Migrasi bertahap: tiap langkah dijaga versi dan idempotent (IF NOT EXISTS),
+    // jadi aman diulang dan tidak menghapus data yang sudah ada.
     if (needs_migration($pdo)) {
+    $currentVersion = schema_version($pdo);
+
+    // v1 - skema dasar.
+    if ($currentVersion < 1) {
     $pdo->exec("CREATE TABLE IF NOT EXISTS admins (
         id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
         username VARCHAR(100) NOT NULL UNIQUE,
@@ -101,6 +106,14 @@ try {
         sort_order INT NOT NULL DEFAULT 1
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 
+    // DB pra-skema belum punya kolom ini (CREATE IF NOT EXISTS tidak menambah kolom).
+    if (!schema_has_column($pdo, 'siswa', 'tentang_saya')) {
+        $pdo->exec('ALTER TABLE siswa ADD COLUMN tentang_saya TEXT DEFAULT NULL');
+    }
+    if (!schema_has_column($pdo, 'siswa', 'sosmed')) {
+        $pdo->exec('ALTER TABLE siswa ADD COLUMN sosmed JSON DEFAULT NULL');
+    }
+
     $pdo->exec("CREATE TABLE IF NOT EXISTS pengurus (
         id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
         nama VARCHAR(150) NOT NULL,
@@ -124,22 +137,27 @@ try {
         sort_order INT NOT NULL DEFAULT 1
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 
-    $pdo->exec("CREATE TABLE IF NOT EXISTS login_attempts (
-        id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-        ip VARCHAR(45) NOT NULL,
-        username VARCHAR(100) NOT NULL,
-        attempted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        INDEX idx_attempt (ip, username, attempted_at)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
-
-$pdo->exec("CREATE TABLE IF NOT EXISTS pembuat (
+    $pdo->exec("CREATE TABLE IF NOT EXISTS pembuat (
         id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
         nama VARCHAR(150) NOT NULL,
         peran VARCHAR(100) DEFAULT NULL,
         foto VARCHAR(255) DEFAULT NULL,
         sort_order INT NOT NULL DEFAULT 1
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
-    finish_migration($pdo);
+    }
+
+    // v2 - rate limit login; dijalankan juga untuk DB yang sudah ber versi 1.
+    if ($currentVersion < 2) {
+        $pdo->exec("CREATE TABLE IF NOT EXISTS login_attempts (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            ip VARCHAR(45) NOT NULL,
+            username VARCHAR(100) NOT NULL,
+            attempted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            INDEX idx_attempt (ip, username, attempted_at)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    }
+
+    set_setting($pdo, 'schema_version', (string) SCHEMA_VERSION);
     }
 
     seed_class_content($pdo);
@@ -165,6 +183,24 @@ function redirect(string $path): void
 {
     header('Location: ' . $path);
     exit;
+}
+
+/** Hapus sesi + cookie; dipakai logout.php dan saat akun admin hilang. */
+function destroy_session(): void
+{
+    $_SESSION = [];
+    if (ini_get('session.use_cookies')) {
+        $params = session_get_cookie_params();
+        setcookie(session_name(), '', [
+            'expires' => time() - 42000,
+            'path' => $params['path'] ?? '/',
+            'domain' => $params['domain'] ?? '',
+            'secure' => $params['secure'] ?? false,
+            'httponly' => $params['httponly'] ?? true,
+            'samesite' => $params['samesite'] ?? 'Lax',
+        ]);
+    }
+    session_destroy();
 }
 
 function csrf_field(): string
@@ -279,10 +315,22 @@ function delete_uploaded_file(?string $path): void
     if (!$path || str_starts_with($path, 'assets/images/')) {
         return;
     }
-    $fullPath = dirname(__DIR__) . '/' . ltrim($path, '/');
-    if (is_file($fullPath)) {
-        unlink($fullPath);
+
+    $uploadDir = realpath(dirname(__DIR__) . '/assets/uploads');
+    if ($uploadDir === false) {
+        return;
     }
+
+    // realpath() me-resolve ".." dan symlink; traversal keluar folder uploads tertolak.
+    $fullPath = realpath(dirname(__DIR__) . '/' . ltrim($path, '/\\'));
+    if ($fullPath === false || !is_file($fullPath)) {
+        return;
+    }
+    if (!str_starts_with($fullPath, $uploadDir . DIRECTORY_SEPARATOR)) {
+        return;
+    }
+
+    unlink($fullPath);
 }
 
 function require_admin(): void
@@ -334,25 +382,17 @@ function needs_migration(PDO $pdo): bool
         v TEXT
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 
-    $stmt = $pdo->prepare('SELECT v FROM settings WHERE k = ?');
-    $stmt->execute(['schema_version']);
-    return (int) ($stmt->fetchColumn() ?: 0) < SCHEMA_VERSION;
+    return schema_version($pdo) < SCHEMA_VERSION;
 }
 
 /**
- * Tambahkan kolom yang ditambahkan setelah tabel dibuat pertama kali,
- * lalu tandai versi skema. MySQL 8 tidak mendukung ADD COLUMN IF NOT EXISTS,
- * jadi keberadaan kolom dicek lewat information_schema.
+ * Baca versi skema yang tersimpan di settings; 0 bila belum ada.
  */
-function finish_migration(PDO $pdo): void
+function schema_version(PDO $pdo): int
 {
-    if (!schema_has_column($pdo, 'siswa', 'tentang_saya')) {
-        $pdo->exec('ALTER TABLE siswa ADD COLUMN tentang_saya TEXT DEFAULT NULL');
-    }
-    if (!schema_has_column($pdo, 'siswa', 'sosmed')) {
-        $pdo->exec('ALTER TABLE siswa ADD COLUMN sosmed JSON DEFAULT NULL');
-    }
-    set_setting($pdo, 'schema_version', (string) SCHEMA_VERSION);
+    $stmt = $pdo->prepare('SELECT v FROM settings WHERE k = ?');
+    $stmt->execute(['schema_version']);
+    return (int) ($stmt->fetchColumn() ?: 0);
 }
 
 function schema_has_column(PDO $pdo, string $table, string $column): bool
@@ -495,7 +535,14 @@ function crud_handle(PDO $pdo, string $table, array $fields, string $page, strin
         $values[$name] = $raw;
     }
     if (isset($values['sort_order']) && $values['sort_order'] <= 0) {
-        $values['sort_order'] = next_sort_order($pdo, $table);
+        if ($action === 'add') {
+            $values['sort_order'] = next_sort_order($pdo, $table);
+        } else {
+            $stmt = $pdo->prepare("SELECT sort_order FROM `{$table}` WHERE id = ?");
+            $stmt->execute([$id]);
+            $oldSort = $stmt->fetchColumn();
+            $values['sort_order'] = $oldSort !== false ? (int) $oldSort : next_sort_order($pdo, $table);
+        }
     }
 
     $cols = array_keys($values);

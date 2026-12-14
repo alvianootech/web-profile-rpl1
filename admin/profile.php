@@ -35,42 +35,57 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if (!$error) {
-            $photoPath = $profile['photo'] ?? '';
-            if ($heroUpload['path']) {
-                delete_uploaded_file($photoPath);
-                $photoPath = $heroUpload['path'];
-            }
+            $fotoHeroLama = $profile['photo'] ?? '';
+            $photoPath = $heroUpload['path'] ?: $fotoHeroLama;
 
-            $waliFoto = $s['wali_foto'] ?? '';
+            $fotoWaliLama = $s['wali_foto'] ?? '';
+            $waliFoto = $fotoWaliLama;
             if ($waliUpload['path']) {
-                delete_uploaded_file($waliFoto);
                 $waliFoto = $waliUpload['path'];
             } elseif (!empty($_POST['hapus_wali_foto'])) {
-                delete_uploaded_file($waliFoto);
                 $waliFoto = '';
             }
 
-            $pdo->beginTransaction();
-            if ($profile) {
-                $stmt = $pdo->prepare('UPDATE profile SET full_name=?, display_name=?, role=?, tagline=?, hero_desc=?, about=?, photo=? WHERE id=1');
-                $stmt->execute([$full_name, $display_name, $role, $tagline, $hero_desc, $about, $photoPath]);
-            } else {
-                $stmt = $pdo->prepare('INSERT INTO profile (id, full_name, display_name, role, tagline, hero_desc, about, photo) VALUES (1,?,?,?,?,?,?,?)');
-                $stmt->execute([$full_name, $display_name, $role, $tagline, $hero_desc, $about, $photoPath]);
+            try {
+                $pdo->beginTransaction();
+                if ($profile) {
+                    $stmt = $pdo->prepare('UPDATE profile SET full_name=?, display_name=?, role=?, tagline=?, hero_desc=?, about=?, photo=? WHERE id=1');
+                    $stmt->execute([$full_name, $display_name, $role, $tagline, $hero_desc, $about, $photoPath]);
+                } else {
+                    $stmt = $pdo->prepare('INSERT INTO profile (id, full_name, display_name, role, tagline, hero_desc, about, photo) VALUES (1,?,?,?,?,?,?,?)');
+                    $stmt->execute([$full_name, $display_name, $role, $tagline, $hero_desc, $about, $photoPath]);
+                }
+
+                set_setting($pdo, 'sekolah', trim($_POST['sekolah'] ?? ''));
+                set_setting($pdo, 'angkatan', trim($_POST['angkatan'] ?? ''));
+                set_setting($pdo, 'wali_nama', trim($_POST['wali_nama'] ?? ''));
+                set_setting($pdo, 'wali_peran', trim($_POST['wali_peran'] ?? '') ?: 'Wali Kelas');
+                set_setting($pdo, 'wali_keterangan', trim($_POST['wali_keterangan'] ?? ''));
+                set_setting($pdo, 'wali_foto', $waliFoto);
+                set_setting($pdo, 'stat_guru', (string) max(0, (int) ($_POST['stat_guru'] ?? 0)));
+                set_setting($pdo, 'stat_kegiatan', (string) max(0, (int) ($_POST['stat_kegiatan'] ?? 0)));
+                $pdo->commit();
+            } catch (Throwable) {
+                if ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
+                // DB gagal: file baru dibuang, foto lama tetap utuh.
+                delete_uploaded_file($heroUpload['path']);
+                delete_uploaded_file($waliUpload['path']);
+                $error = 'Gagal menyimpan data. Silakan coba lagi.';
             }
 
-            set_setting($pdo, 'sekolah', trim($_POST['sekolah'] ?? ''));
-            set_setting($pdo, 'angkatan', trim($_POST['angkatan'] ?? ''));
-            set_setting($pdo, 'wali_nama', trim($_POST['wali_nama'] ?? ''));
-            set_setting($pdo, 'wali_peran', trim($_POST['wali_peran'] ?? '') ?: 'Wali Kelas');
-            set_setting($pdo, 'wali_keterangan', trim($_POST['wali_keterangan'] ?? ''));
-            set_setting($pdo, 'wali_foto', $waliFoto);
-            set_setting($pdo, 'stat_guru', (string) max(0, (int) ($_POST['stat_guru'] ?? 0)));
-            set_setting($pdo, 'stat_kegiatan', (string) max(0, (int) ($_POST['stat_kegiatan'] ?? 0)));
-            $pdo->commit();
-
-            flash('success', 'Profil kelas berhasil disimpan.');
-            redirect('profile.php');
+            if ($error === null) {
+                // DB ter-commit: foto lama yang terganti/dihapus kini dibuang dari disk.
+                if ($heroUpload['path'] && $fotoHeroLama && $fotoHeroLama !== $photoPath) {
+                    delete_uploaded_file($fotoHeroLama);
+                }
+                if ($fotoWaliLama && $fotoWaliLama !== $waliFoto) {
+                    delete_uploaded_file($fotoWaliLama);
+                }
+                flash('success', 'Profil kelas berhasil disimpan.');
+                redirect('profile.php');
+            }
         }
 
         // Gagal: tampilkan kembali isian yang baru diketik

@@ -1,18 +1,10 @@
 <?php
-// admin/logout.php
+// admin/logout.php - hanya menerima POST bertoken CSRF
 require __DIR__ . '/../includes/bootstrap.php';
-$_SESSION = [];
-if (ini_get('session.use_cookies')) {
-    $params = session_get_cookie_params();
-    setcookie(session_name(), '', [
-        'expires' => time() - 42000,
-        'path' => $params['path'] ?? '/',
-        'domain' => $params['domain'] ?? '',
-        'secure' => $params['secure'] ?? false,
-        'httponly' => $params['httponly'] ?? true,
-        'samesite' => $params['samesite'] ?? 'Lax',
-    ]);
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !csrf_verify()) {
+    redirect('index.php');
 }
-session_destroy();
-header('Location: login.php');
-exit;
+
+destroy_session();
+redirect('login.php');
