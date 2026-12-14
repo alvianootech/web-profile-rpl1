@@ -315,10 +315,22 @@ function delete_uploaded_file(?string $path): void
     if (!$path || str_starts_with($path, 'assets/images/')) {
         return;
     }
-    $fullPath = dirname(__DIR__) . '/' . ltrim($path, '/');
-    if (is_file($fullPath)) {
-        unlink($fullPath);
+
+    $uploadDir = realpath(dirname(__DIR__) . '/assets/uploads');
+    if ($uploadDir === false) {
+        return;
     }
+
+    // realpath() me-resolve ".." dan symlink; traversal keluar folder uploads tertolak.
+    $fullPath = realpath(dirname(__DIR__) . '/' . ltrim($path, '/\\'));
+    if ($fullPath === false || !is_file($fullPath)) {
+        return;
+    }
+    if (!str_starts_with($fullPath, $uploadDir . DIRECTORY_SEPARATOR)) {
+        return;
+    }
+
+    unlink($fullPath);
 }
 
 function require_admin(): void
@@ -523,7 +535,14 @@ function crud_handle(PDO $pdo, string $table, array $fields, string $page, strin
         $values[$name] = $raw;
     }
     if (isset($values['sort_order']) && $values['sort_order'] <= 0) {
-        $values['sort_order'] = next_sort_order($pdo, $table);
+        if ($action === 'add') {
+            $values['sort_order'] = next_sort_order($pdo, $table);
+        } else {
+            $stmt = $pdo->prepare("SELECT sort_order FROM `{$table}` WHERE id = ?");
+            $stmt->execute([$id]);
+            $oldSort = $stmt->fetchColumn();
+            $values['sort_order'] = $oldSort !== false ? (int) $oldSort : next_sort_order($pdo, $table);
+        }
     }
 
     $cols = array_keys($values);

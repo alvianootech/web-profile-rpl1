@@ -18,13 +18,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->execute([$id]);
             $row = $stmt->fetch();
             if ($row) {
+                $pdo->prepare('DELETE FROM galeri WHERE id = ?')->execute([$id]);
                 // Berkas contoh bawaan (assets/images/...) tidak pernah dihapus dari disk
-                $dipakaiLain = $pdo->prepare('SELECT COUNT(*) FROM galeri WHERE foto = ? AND id <> ?');
-                $dipakaiLain->execute([$row['foto'], $id]);
+                $dipakaiLain = $pdo->prepare('SELECT COUNT(*) FROM galeri WHERE foto = ?');
+                $dipakaiLain->execute([$row['foto']]);
                 if (!$dipakaiLain->fetchColumn()) {
                     delete_uploaded_file($row['foto']);
                 }
-                $pdo->prepare('DELETE FROM galeri WHERE id = ?')->execute([$id]);
             }
             flash('success', 'Foto berhasil dihapus.');
             redirect('galeri.php');
@@ -53,25 +53,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } elseif ($action === 'add' && !$upload['path']) {
                     $error = 'Pilih foto yang akan diunggah.';
                 } else {
-                    $foto = $existing['foto'] ?? '';
+                    $fotoLama = $existing['foto'] ?? '';
+                    $foto = $fotoLama;
                     if ($upload['path']) {
-                        delete_uploaded_file($foto);
                         $foto = $upload['path'];
                     }
                     if ($sort <= 0) {
                         $sort = $existing['sort_order'] ?? next_sort_order($pdo, 'galeri');
                     }
 
-                    if ($action === 'add') {
-                        $pdo->prepare('INSERT INTO galeri (kategori, judul, foto, sort_order) VALUES (?,?,?,?)')
-                            ->execute([$kategori, $judul, $foto, $sort]);
-                        flash('success', 'Foto berhasil ditambahkan.');
-                    } else {
-                        $pdo->prepare('UPDATE galeri SET kategori=?, judul=?, foto=?, sort_order=? WHERE id=?')
-                            ->execute([$kategori, $judul, $foto, $sort, $id]);
-                        flash('success', 'Foto berhasil diperbarui.');
+                    try {
+                        if ($action === 'add') {
+                            $pdo->prepare('INSERT INTO galeri (kategori, judul, foto, sort_order) VALUES (?,?,?,?)')
+                                ->execute([$kategori, $judul, $foto, $sort]);
+                            flash('success', 'Foto berhasil ditambahkan.');
+                        } else {
+                            $pdo->prepare('UPDATE galeri SET kategori=?, judul=?, foto=?, sort_order=? WHERE id=?')
+                                ->execute([$kategori, $judul, $foto, $sort, $id]);
+                            flash('success', 'Foto berhasil diperbarui.');
+                        }
+                    } catch (Throwable) {
+                        // DB gagal: file baru dibuang, foto lama tetap utuh.
+                        delete_uploaded_file($upload['path']);
+                        $error = 'Gagal menyimpan data. Silakan coba lagi.';
                     }
-                    redirect('galeri.php');
+
+                    if ($error === null) {
+                        // DB berhasil: foto lama yang terganti kini boleh dihapus.
+                        if ($upload['path'] && $fotoLama && $fotoLama !== $foto) {
+                            $dipakaiLain = $pdo->prepare('SELECT COUNT(*) FROM galeri WHERE foto = ? AND id <> ?');
+                            $dipakaiLain->execute([$fotoLama, $id]);
+                            if (!$dipakaiLain->fetchColumn()) {
+                                delete_uploaded_file($fotoLama);
+                            }
+                        }
+                        redirect('galeri.php');
+                    }
                 }
             }
         }

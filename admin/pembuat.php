@@ -24,31 +24,53 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $upload = upload_image('foto', 5);
                 if ($upload['error']) { $error = $upload['error']; }
                 if (!$error) {
-                    $fotoPath = '';
+                    $fotoLama = '';
                     if ($action === 'edit') {
                         $stmt = $pdo->prepare('SELECT foto FROM pembuat WHERE id=?');
                         $stmt->execute([(int)$_POST['id']]);
-                        $fotoPath = $stmt->fetchColumn() ?: '';
+                        $fotoLama = $stmt->fetchColumn() ?: '';
                     }
-                    if ($upload['path']) { delete_uploaded_file($fotoPath); $fotoPath = $upload['path']; }
-                    if ($action === 'add') {
-                        $stmt = $pdo->prepare('INSERT INTO pembuat (nama, peran, foto, sort_order) VALUES (?,?,?,?)');
-                        $stmt->execute([$nama, $peran, $fotoPath, $sort_order]);
-                        flash('success','Pembuat berhasil ditambahkan.');
-                    } else {
-                        $stmt = $pdo->prepare('UPDATE pembuat SET nama=?, peran=?, foto=?, sort_order=? WHERE id=?');
-                        $stmt->execute([$nama, $peran, $fotoPath, $sort_order, (int)$_POST['id']]);
-                        flash('success','Pembuat berhasil diperbarui.');
+                    $fotoPath = $upload['path'] ?: $fotoLama;
+                    try {
+                        if ($action === 'add') {
+                            $stmt = $pdo->prepare('INSERT INTO pembuat (nama, peran, foto, sort_order) VALUES (?,?,?,?)');
+                            $stmt->execute([$nama, $peran, $fotoPath, $sort_order]);
+                            flash('success','Pembuat berhasil ditambahkan.');
+                        } else {
+                            $stmt = $pdo->prepare('UPDATE pembuat SET nama=?, peran=?, foto=?, sort_order=? WHERE id=?');
+                            $stmt->execute([$nama, $peran, $fotoPath, $sort_order, (int)$_POST['id']]);
+                            flash('success','Pembuat berhasil diperbarui.');
+                        }
+                    } catch (Throwable) {
+                        // DB gagal: file baru dibuang, foto lama tetap utuh.
+                        delete_uploaded_file($upload['path']);
+                        $error = 'Gagal menyimpan data. Silakan coba lagi.';
                     }
-                    redirect('pembuat.php');
+                    if ($error === null) {
+                        if ($upload['path'] && $fotoLama && $fotoLama !== $fotoPath) {
+                            $dipakaiLain = $pdo->prepare('SELECT COUNT(*) FROM pembuat WHERE foto = ? AND id <> ?');
+                            $dipakaiLain->execute([$fotoLama, (int)$_POST['id']]);
+                            if (!$dipakaiLain->fetchColumn()) {
+                                delete_uploaded_file($fotoLama);
+                            }
+                        }
+                        redirect('pembuat.php');
+                    }
                 }
             }
         } elseif ($action === 'delete') {
             $id = (int) ($_POST['id'] ?? 0);
             $stmt = $pdo->prepare('SELECT foto FROM pembuat WHERE id=?');
             $stmt->execute([$id]);
-            delete_uploaded_file($stmt->fetchColumn());
-            $pdo->prepare('DELETE FROM pembuat WHERE id=?')->execute([$id]);
+            $row = $stmt->fetch();
+            if ($row) {
+                $pdo->prepare('DELETE FROM pembuat WHERE id=?')->execute([$id]);
+                $dipakaiLain = $pdo->prepare('SELECT COUNT(*) FROM pembuat WHERE foto = ?');
+                $dipakaiLain->execute([$row['foto']]);
+                if (!$dipakaiLain->fetchColumn()) {
+                    delete_uploaded_file($row['foto']);
+                }
+            }
             flash('success','Pembuat berhasil dihapus.');
             redirect('pembuat.php');
         }
@@ -56,15 +78,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $edit = null;
+$showForm = isset($_GET['edit']);
 if (isset($_GET['edit']) && $_GET['edit'] !== 'new') {
     $stmt = $pdo->prepare('SELECT * FROM pembuat WHERE id=?');
     $stmt->execute([(int)$_GET['edit']]);
     $edit = $stmt->fetch() ?: null;
 }
+if ($error && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    $showForm = true;
+    if (!empty($_POST['id'])) {
+        $edit = [
+            'id' => (int) $_POST['id'],
+            'nama' => $_POST['nama'] ?? '',
+            'peran' => $_POST['peran'] ?? '',
+            'sort_order' => $_POST['sort_order'] ?? '',
+            'foto' => '',
+        ];
+    }
+}
 
 $rows = $pdo->query('SELECT * FROM pembuat ORDER BY sort_order, id')->fetchAll();
 
-admin_head('Pembuat');
+admin_head('Pembuat', $error);
 ?>
 
 <?php if (!$showForm): ?>
